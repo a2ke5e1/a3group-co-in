@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "npm --prefix packages/m3-expressive-react ci && npm --prefix packages/m3-expressive-react run build && next build",
     "export": "next build && next export",
     "start": "next start",
     "lint": "next lint"
