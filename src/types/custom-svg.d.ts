@@ -1,9 +1,5 @@
-import { SVGProps } from 'react';
-
-
-declare module "react" {
-  interface SVGProps<T> extends React.SVGProps<SVGSVGElement> {
-    slot?: string;
-    viewBox?: string;
-  }
+declare module '*.svg?react' {
+  import type { FC, SVGProps } from 'react'
+  const ReactComponent: FC<SVGProps<SVGSVGElement>>
+  export default ReactComponent
 }

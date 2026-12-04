@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, ReactNode } from "react";
-import { Icon } from "@/components/icon/icon";
+import React, { useState, ReactNode } from "react";
+import KeyboardArrowDownIcon from "@material-symbols/svg-400/rounded/keyboard_arrow_down.svg?react";
 import { cn } from "@/lib/utils";
 
 export interface AccordionProps
@@ -27,11 +27,9 @@ const Accordion = React.forwardRef<HTMLButtonElement, AccordionProps>(
       >
         <div className="text-on-secondary-container text-title-medium flex w-full items-center justify-between py-2 text-left">
           <span>{question}</span>
-          <Icon
-            className={`origin-center rotate-0 transform transition duration-200 ease-out ${accordionOpen && "!rotate-180"}`}
-          >
-            keyboard_arrow_down
-          </Icon>
+          <KeyboardArrowDownIcon
+            className={`h-6 w-6 shrink-0 origin-center rotate-0 transform transition duration-200 ease-out ${accordionOpen && "!rotate-180"}`}
+          />
         </div>
         <div
           id={`accordion-text-01`}

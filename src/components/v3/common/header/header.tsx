@@ -1,6 +1,6 @@
 "use client";
 
-import TextButton from "@/components/common/button/TextButton";
+import { Button } from "m3-expressive-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,13 +31,13 @@ export default function Header() {
         </Link>
         <section className="flex h-fit flex-row">
           <Link href="/our-apps">
-            <TextButton>Our Apps</TextButton>
+            <Button variant="text">Our Apps</Button>
           </Link>
           <Link href="/contact-us">
-            <TextButton>Contact Us</TextButton>
+            <Button variant="text">Contact Us</Button>
           </Link>
           <Link href="/about-us">
-            <TextButton>About Us</TextButton>
+            <Button variant="text">About Us</Button>
           </Link>
         </section>
       </div>

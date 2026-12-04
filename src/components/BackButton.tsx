@@ -3,8 +3,8 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
-import { IconButton } from "./button/button";
-import { Icon } from "./icon/icon";
+import { IconButton } from "m3-expressive-react";
+import ArrowBackIcon from "@material-symbols/svg-400/rounded/arrow_back.svg?react";
 
 export const BackButton = () => {
   const router = useRouter();
@@ -23,8 +23,11 @@ export const BackButton = () => {
   };
 
   return (
-    <IconButton onClick={handleBackBehavior}>
-      <Icon>arrow_back</Icon>
-    </IconButton>
+    <IconButton
+      variant="standard"
+      aria-label="Go back"
+      onClick={handleBackBehavior}
+      icon={<ArrowBackIcon />}
+    />
   );
 };

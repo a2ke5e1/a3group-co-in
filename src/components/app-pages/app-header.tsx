@@ -3,8 +3,8 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { FilledTonalButton } from "../button/button";
-import { Icon } from "../icon/icon";
+import { Button } from "m3-expressive-react";
+import ShopIcon from "@material-symbols/svg-400/rounded/shop.svg?react";
 
 // Cover component
 const coverVariants = cva("sm:rounded-2xl rounded-lg w-full h-full object-cover", {
@@ -95,10 +95,11 @@ const AppInfo = React.forwardRef<HTMLDivElement, AppInfoProps>(
       </div>
       <div>
         <div className="flex flex-col items-start sm:items-end">
-          <FilledTonalButton href={playStoreLink}>
-            <Icon slot="icon">shop</Icon>
-            Get on Play Store
-          </FilledTonalButton>
+          <Link href={playStoreLink}>
+            <Button variant="tonal" startIcon={<ShopIcon />}>
+              Get on Play Store
+            </Button>
+          </Link>
         </div>
       </div>
     </section>

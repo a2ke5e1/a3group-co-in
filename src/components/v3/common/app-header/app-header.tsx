@@ -1,6 +1,9 @@
-import Button from "@/components/common/button/Button";
-import OutlinedButton from "@/components/common/button/OutlinedButton";
-import { Icon } from "@/components/icon/icon";
+import { Button } from "m3-expressive-react";
+import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg?react";
+import LanguageIcon from "@material-symbols/svg-400/rounded/language.svg?react";
+import ReviewsIcon from "@material-symbols/svg-400/rounded/reviews.svg?react";
+import StarIcon from "@material-symbols/svg-400/rounded/star.svg?react";
+import TerminalIcon from "@material-symbols/svg-400/rounded/terminal.svg?react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,19 +49,19 @@ const AppHeader = React.forwardRef<HTMLDivElement, AppHeaderProps>(
             <div className="text-label-large text-on-surface flex flex-wrap items-center gap-4 py-4 text-center *:flex *:flex-row *:items-center *:gap-2">
               {stats.downloads && (
                 <div>
-                  <Icon>download</Icon>
+                  <DownloadIcon className="h-5 w-5" />
                   {stats.downloads} Downloads
                 </div>
               )}
               {stats.rating && (
                 <div>
-                  <Icon>star</Icon>
+                  <StarIcon className="h-5 w-5" />
                   {stats.rating} Rating
                 </div>
               )}
               {stats.reviews && (
                 <div>
-                  <Icon>reviews</Icon>
+                  <ReviewsIcon className="h-5 w-5" />
                   {stats.reviews} Reviews
                 </div>
               )}
@@ -67,29 +70,26 @@ const AppHeader = React.forwardRef<HTMLDivElement, AppHeaderProps>(
           <div className="my-4 flex flex-row flex-wrap gap-4">
             {links.download && (
               <Link href={links.download}>
-                <Button>
-                  <Icon slot="icon">download</Icon>
-                  Download
-                </Button>
+                <Button startIcon={<DownloadIcon />}>Download</Button>
               </Link>
             )}
             {links.learnMore && (
               <Link href={links.learnMore}>
-                <OutlinedButton>Learn More</OutlinedButton>
+                <Button variant="outlined">Learn More</Button>
               </Link>
             )}
             {links.terminalApp && (
               <Link href={links.terminalApp}>
-                <OutlinedButton>
-                  <Icon slot="icon">terminal</Icon>
+                <Button variant="outlined" startIcon={<TerminalIcon />}>
                   Terminal
-                </OutlinedButton>
+                </Button>
               </Link>
             )}
             {links.sourceCode && (
               <Link href={links.sourceCode}>
-                <OutlinedButton>
-                  <Icon slot="icon">
+                <Button
+                  variant="outlined"
+                  startIcon={
                     <svg
                       width="18"
                       height="18"
@@ -111,17 +111,17 @@ const AppHeader = React.forwardRef<HTMLDivElement, AppHeaderProps>(
                         </clipPath>
                       </defs>
                     </svg>
-                  </Icon>
+                  }
+                >
                   Source Code
-                </OutlinedButton>
+                </Button>
               </Link>
             )}
             {links.webApp && (
               <Link href={links.webApp}>
-                <OutlinedButton>
-                  <Icon slot="icon">language</Icon>
+                <Button variant="outlined" startIcon={<LanguageIcon />}>
                   Web
-                </OutlinedButton>
+                </Button>
               </Link>
             )}
           </div>
