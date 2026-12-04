@@ -1,0 +1,493 @@
+/**
+ * MD3 App bars. Values from androidx.compose.material3 AppBar.kt + AppBar
+ * tokens (AppBarSmall / AppBarMediumFlexible / AppBarLargeFlexible):
+ * Top app bar — Surface container; small 64dp (TitleLarge, subtitle
+ * LabelMedium); medium flexible 112dp / 136dp with subtitle (HeadlineMedium,
+ * LabelLarge); large flexible 120dp / 152dp with subtitle (DisplaySmall,
+ * TitleMedium). Title OnSurface, subtitle OnSurfaceVariant; nav icon
+ * OnSurface, action icons OnSurfaceVariant; 4dp bar padding, 16dp title inset.
+ * Bottom app bar — SurfaceContainer, 80dp, OnSurfaceVariant icons.
+ *
+ * Slots use IconButton's host-slot contract (see IconButton.module.css):
+ * each IconButton takes a 48dp layout box (--md-icon-button-layout-min-size)
+ * and the slots have no gaps (App bar icon spacing 0), so icons sit 16dp from
+ * the bar edges and actions are 48dp apart; the slot sets the standard
+ * IconButton's color (--md-icon-button-icon-color), like Compose providing
+ * LocalContentColor — nav on-surface, actions on-surface-variant.
+ */
+
+/* --------------------------------------------------------------------------- */
+/* Top app bar                                                                 */
+/* --------------------------------------------------------------------------- */
+.topBar {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+
+  /* Typography of the title / subtitle (small defaults). */
+  --_title-font: var(--md-sys-typescale-title-large-font);
+  --_title-size: var(--md-sys-typescale-title-large-size);
+  --_title-weight: var(--md-sys-typescale-title-large-weight);
+  --_title-line-height: var(--md-sys-typescale-title-large-line-height);
+  --_title-tracking: var(--md-sys-typescale-title-large-tracking);
+  --_subtitle-font: var(--md-sys-typescale-label-medium-font);
+  --_subtitle-size: var(--md-sys-typescale-label-medium-size);
+  --_subtitle-weight: var(--md-sys-typescale-label-medium-weight);
+  --_subtitle-line-height: var(--md-sys-typescale-label-medium-line-height);
+  --_subtitle-tracking: var(--md-sys-typescale-label-medium-tracking);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 64px;
+  padding-inline: 4px;
+}
+
+.nav,
+.actions,
+.bottomActions {
+  --md-icon-button-layout-min-size: 48px;
+}
+
+.nav {
+  display: inline-flex;
+  align-items: center;
+  color: var(--md-sys-color-on-surface);
+  --md-icon-button-icon-color: var(--md-sys-color-on-surface);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  color: var(--md-sys-color-on-surface-variant);
+  --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+}
+
+.nav :where(svg, img),
+.actions :where(svg, img) {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ---- Title block: title + optional subtitle ---- */
+.titleBox {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.row > .titleBox {
+  flex: 1 1 auto;
+  padding-inline: 12px;
+}
+
+/* 4 | 48 nav | 4 | title → title starts at 56dp (16dp without a nav icon). */
+.nav + .titleBox {
+  padding-inline-start: 4px;
+}
+
+.title,
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Host-CSS hardening: page typography / prose CSS (Infima `.markdown
+   h1:first-child` 0,2,1, `.markdown li + li` 0,1,2, Tailwind Typography,
+   CMS styles) out-specifies a single-class reset. The repeated class
+   (0,3,0) keeps this element's margins under the component's control
+   without !important. */
+.title.title.title,
+.subtitle.subtitle.subtitle {
+  margin: 0;
+}
+
+.title {
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--_title-font);
+  font-size: var(--_title-size);
+  font-weight: var(--_title-weight);
+  line-height: var(--_title-line-height);
+  letter-spacing: var(--_title-tracking);
+}
+
+.subtitle {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--_subtitle-font);
+  font-size: var(--_subtitle-size);
+  font-weight: var(--_subtitle-weight);
+  line-height: var(--_subtitle-line-height);
+  letter-spacing: var(--_subtitle-tracking);
+  white-space: nowrap;
+}
+
+/* Small: single line ("Don't wrap text in a small app bar"). */
+.row .title {
+  white-space: nowrap;
+}
+
+/*
+ * Centered title (titleAlignment="center", every size). Compose centers the
+ * title across the full bar width and only pushes it inward when it collides
+ * with the nav icon / actions (TopAppBarLayout). A 3-column grid reproduces
+ * that: the side tracks are at least their content (the start one at least
+ * the 12dp title inset, via ::before) and otherwise share the leftover space
+ * equally, so the middle track sits at the bar center whenever it fits.
+ */
+.topBar[data-title-alignment='center'] .row {
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+}
+
+.topBar[data-title-alignment='center'] .row::before {
+  content: '';
+  grid-row: 1;
+  grid-column: 1;
+  /* 4 (bar padding) + 8 → the 12dp TopAppBarTitleInset. */
+  width: 8px;
+}
+
+.topBar[data-title-alignment='center'] .nav {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+}
+
+.topBar[data-title-alignment='center'] .row > .titleBox,
+.topBar[data-title-alignment='center'] .row > .spacer {
+  grid-row: 1;
+  grid-column: 2;
+  padding-inline: 4px;
+}
+
+.topBar[data-title-alignment='center'] .actions {
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+}
+
+.topBar[data-title-alignment='center'] .titleBox {
+  text-align: center;
+}
+
+/* ---- Search app bar (variant="search") ---- */
+/*
+ * m3 search app bar measurements + Compose AppBarWithSearch: 4 | nav 48 | 8 |
+ * search field | 8 | actions | 4, a 56dp field with 4dp above / below → 64dp.
+ * The field fills the space between nav and actions up to 312dp, then only
+ * 50% of it (m3 guidelines "Adaptive design"), centered in that space
+ * (Compose Alignment.Center), max 720dp (Search). Colors (m3 search app bar
+ * color roles): field surface-container (surface-container-highest on
+ * scroll), nav / action icons on-surface-variant. The field color switches
+ * without animation, as in Compose (only the bar's color animates).
+ */
+.topBar[data-variant='search'] .row {
+  padding-inline: 0;
+}
+
+.topBar[data-variant='search'] .nav {
+  margin-inline-start: 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+}
+
+.topBar[data-variant='search'] .actions {
+  margin-inline-end: 4px;
+}
+
+.searchSlot {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 8px;
+
+  /* SearchBar host contract (SearchBar.module.css). */
+  --md-search-bar-width: max(min(100%, 312px), 50%);
+  --md-search-bar-min-width: 0px;
+  --md-search-bar-container-color: var(--md-sys-color-surface-container);
+}
+
+.topBar[data-scrolled] .searchSlot {
+  --md-search-bar-container-color: var(--md-sys-color-surface-container-highest);
+}
+
+.topBar[data-text-alignment='center'] .searchSlot {
+  --md-search-bar-input-text-align: center;
+}
+
+/* The page heading when the search field replaces the visible title. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Medium / large flexible: second row with the title ---- */
+/*
+ * Compose TwoRowsTopAppBar: the expanded row is (expanded − 64dp) tall, grows
+ * with a taller (two-line) title, and bottom-aligns the title so that its LAST
+ * BASELINE sits --_title-bottom-padding (24 / 28dp) above the bottom edge —
+ * reduced when there isn't room (the title then touches the row top).
+ *
+ * CSS: the title box takes `margin-top: auto`, and ::after is a spacer that
+ * contributes nothing to the row's content height (flex-basis 0) but grows up
+ * to the padding measured from the line box: padding − (distance from the last
+ * baseline to the bottom of its line box). That distance is
+ * line-height / 2 − (ascent − descent) / 2 × font-size, i.e.
+ * line-height / 2 − 0.3418 × font-size for Roboto (hhea 1900 / −500 of 2048).
+ */
+.expandedRow {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: var(--_expanded-row-height);
+  padding-inline: 16px;
+  --_last-line-height: var(--_title-line-height);
+  --_last-font-size: var(--_title-size);
+}
+
+.expandedRow > .titleBox {
+  flex: none;
+  margin-block-start: auto;
+}
+
+.expandedRow::after {
+  content: '';
+  flex: 1 1 0;
+  max-height: max(
+    0px,
+    var(--_title-bottom-padding) -
+      (var(--_last-line-height) / 2 - 0.3418 * var(--_last-font-size))
+  );
+}
+
+.topBar[data-subtitle] .expandedRow {
+  --_last-line-height: var(--_subtitle-line-height);
+  --_last-font-size: var(--_subtitle-size);
+}
+
+/* Flexible headlines wrap to two lines at most (m3 guidelines). */
+.expandedRow .title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.topBar[data-variant='medium'] {
+  /* 64 + 48 = 112dp; 64 + 72 = 136dp with a subtitle. */
+  --_expanded-row-height: 48px;
+  --_title-bottom-padding: 24px;
+  --_title-font: var(--md-sys-typescale-headline-medium-font);
+  --_title-size: var(--md-sys-typescale-headline-medium-size);
+  --_title-weight: var(--md-sys-typescale-headline-medium-weight);
+  --_title-line-height: var(--md-sys-typescale-headline-medium-line-height);
+  --_title-tracking: var(--md-sys-typescale-headline-medium-tracking);
+  --_subtitle-font: var(--md-sys-typescale-label-large-font);
+  --_subtitle-size: var(--md-sys-typescale-label-large-size);
+  --_subtitle-weight: var(--md-sys-typescale-label-large-weight);
+  --_subtitle-line-height: var(--md-sys-typescale-label-large-line-height);
+  --_subtitle-tracking: var(--md-sys-typescale-label-large-tracking);
+}
+
+.topBar[data-variant='medium'][data-subtitle] {
+  --_expanded-row-height: 72px;
+}
+
+.topBar[data-variant='large'] {
+  /* 64 + 56 = 120dp; 64 + 88 = 152dp with a subtitle. */
+  --_expanded-row-height: 56px;
+  --_title-bottom-padding: 28px;
+  --_title-font: var(--md-sys-typescale-display-small-font);
+  --_title-size: var(--md-sys-typescale-display-small-size);
+  --_title-weight: var(--md-sys-typescale-display-small-weight);
+  --_title-line-height: var(--md-sys-typescale-display-small-line-height);
+  --_title-tracking: var(--md-sys-typescale-display-small-tracking);
+  --_subtitle-font: var(--md-sys-typescale-title-medium-font);
+  --_subtitle-size: var(--md-sys-typescale-title-medium-size);
+  --_subtitle-weight: var(--md-sys-typescale-title-medium-weight);
+  --_subtitle-line-height: var(--md-sys-typescale-title-medium-line-height);
+  --_subtitle-tracking: var(--md-sys-typescale-title-medium-tracking);
+}
+
+.topBar[data-variant='large'][data-subtitle] {
+  --_expanded-row-height: 88px;
+}
+
+/* ---- Scrolling (scrolled / collapsedFraction / hidden, scrollBehavior) ---- */
+/*
+ * Compose AppBar.kt: container → scrolledContainerColor (SurfaceContainer)
+ * when content scrolls under the bar — color only, the 3dp on-scroll
+ * elevation token is unused (audit AB1 ruling). A single-row bar animates the
+ * switch with the DefaultEffects spring; a two-row bar follows its collapse
+ * continuously (FastOutLinearIn applied in JS → --_scrolled-fraction).
+ */
+.topBar {
+  transition: background-color var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects-easing);
+}
+
+.topBar[data-scrolled] {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.topBar[data-collapsing] {
+  background-color: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container) calc(var(--_scrolled-fraction) * 100%),
+    var(--md-sys-color-surface)
+  );
+  transition: none;
+}
+
+/* scrollBehavior: the bar stays at the top of the scrolling content. */
+.topBar[data-scroll-behavior] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/*
+ * Collapse (medium / large): the second row shrinks from its natural height
+ * to 0 with the title kept bottom-aligned and clipped at the top, fading out,
+ * while the top row's copy of the title fades in (Compose TwoRowsTopAppBar).
+ */
+.expandedClip {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.expandedRow {
+  flex: none;
+}
+
+.topBar[data-collapsing] .expandedClip {
+  height: calc(var(--_expanded-row-full-height) * (1 - var(--_collapsed-fraction)));
+  overflow: hidden;
+}
+
+.topBar[data-collapsing] .expandedRow {
+  opacity: calc(1 - var(--_collapsed-fraction));
+}
+
+.collapsedTitle {
+  opacity: var(--_collapsed-title-opacity);
+}
+
+/* The collapsed top row uses the small bar's typography. */
+.collapsedTitle .title {
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-size: var(--md-sys-typescale-title-large-size);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
+
+.collapsedTitle .subtitle {
+  font-family: var(--md-sys-typescale-label-medium-font);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+}
+
+/*
+ * Scroll-driven collapse: the bar shrinks as the content scrolls by the same
+ * distance. A matching bottom margin keeps the bar's layout footprint
+ * constant, so the content's top edge stays glued to the bar's bottom edge
+ * instead of moving twice as fast (Compose consumes that scroll instead).
+ */
+.topBar[data-scroll-behavior='exitUntilCollapsed'][data-collapsing] {
+  margin-block-end: calc(var(--_expanded-row-full-height) * var(--_collapsed-fraction));
+}
+
+/*
+ * Hiding: enterAlways follows the scroll delta (--_hide-offset, px) and only
+ * animates when settling a half-hidden bar; the `hidden` state prop slides the
+ * whole bar up with the DefaultEffects spring. No transform at rest: a
+ * transform would make the bar the containing block of fixed descendants
+ * (e.g. a composed SearchBar's full-page scrim).
+ */
+.topBar[data-scroll-behavior='enterAlways'][data-hide-offset] {
+  transform: translateY(calc(-1 * var(--_hide-offset)));
+}
+
+.topBar[data-hidden='true'] {
+  transform: translateY(-100%);
+}
+
+.topBar[data-settling],
+.topBar[data-hidden] {
+  transition:
+    background-color var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects-easing),
+    transform var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects-easing);
+}
+
+/* B3: state changes are instant under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .topBar,
+  .topBar[data-settling],
+  .topBar[data-hidden] {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Bottom app bar                                                              */
+/* --------------------------------------------------------------------------- */
+.bottomBar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 80px;
+  padding-inline: 4px 16px;
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.bottomActions {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  color: var(--md-sys-color-on-surface-variant);
+  --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+}
+
+.bottomActions :where(svg, img) {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.fabSlot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}

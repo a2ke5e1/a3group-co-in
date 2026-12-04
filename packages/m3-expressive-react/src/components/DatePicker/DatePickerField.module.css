@@ -1,0 +1,50 @@
+/** MD3 Docked date picker — outlined field + dropdown calendar. */
+
+.field {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+
+/* The 40dp standard IconButton sits in TextField's 24dp trailing-icon slot and
+   overflows it evenly, so the icon keeps its position while the button gets
+   its 40dp state layer and 48dp touch target. */
+.toggle {
+  flex-shrink: 0;
+}
+
+/* Calendar dropdown. Position (`top` / `left`, flip + clamp) is written
+   inline by the shared popup helper (src/internal/usePopupPosition); the
+   popup is a `popover="manual"` element drawn in the top layer. Reset the UA
+   [popover] box (inset: 0; margin: auto; border; padding; overflow: auto…);
+   the z-index only matters without Popover API support. */
+.popup {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  z-index: var(--md-sys-z-popup);
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding-block-start: 0;
+  padding-inline: 0;
+  overflow: visible;
+  outline: none;
+}
+
+/* The picker keeps its 360dp width, narrowed only to fit the viewport minus
+   the 8dp edge margins (its own `max-width: 100%` would now resolve against
+   the viewport). */
+.field > .popup {
+  max-width: calc(100vw - 16px);
+}
+
+/* High contrast (forced colors): the popup's fill and shadow are dropped, so
+   restore the picker surface outline that the reset above removes. */
+@media (forced-colors: active) {
+  .field > .popup {
+    outline: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,590 @@
+/**
+ * MD3 Search bar. Values from androidx.compose.material3 SearchBarTokens +
+ * m3.material.io Search specs (docs/audits/searchbar.md):
+ * 56dp SurfaceContainerHigh stadium, 360–720dp width; OnSurface BodyLarge
+ * input with a Primary caret, OnSurfaceVariant placeholder, OnSurface leading
+ * icon, OnSurfaceVariant trailing icon, 24dp icons in 48dp slots, elevation 0.
+ * State layer on-surface (hover 0.08 / pressed 0.10 via Ripple) and a
+ * keyboard-only focus ring (secondary 3dp, offset 2dp).
+ *
+ * Docked search view = the Expressive "contained" style (Compose
+ * ExpandedDockedSearchBarWithGap): a separate 12dp results container 2dp
+ * below the bar, no divider, min 240dp / max 2/3 of the viewport height,
+ * over a 32% scrim. The view's position and width (the bar's) are written
+ * inline by the shared popup helper (src/internal/usePopupPosition); it is a
+ * `popover="manual"` element drawn in the top layer.
+ *
+ * Host contract (custom properties a hosting component may set on an
+ * ancestor, e.g. TopAppBar variant="search"):
+ *   --md-search-bar-container-color   bar container color
+ *   --md-search-bar-width             root width (default 100%)
+ *   --md-search-bar-min-width         root min width (default 360px)
+ *   --md-search-bar-input-text-align  input / placeholder alignment (start)
+ */
+
+.wrapper {
+  position: relative;
+  width: var(--md-search-bar-width, 100%);
+  min-width: var(--md-search-bar-min-width, 360px);
+  max-width: 720px;
+
+  --_container-color: var(
+    --md-search-bar-container-color,
+    var(--md-sys-color-surface-container-high)
+  );
+  --_container-shape: var(--md-sys-shape-corner-full);
+  --_input-text-color: var(--md-sys-color-on-surface);
+  --_caret-color: var(--md-sys-color-primary);
+  --_supporting-text-color: var(--md-sys-color-on-surface-variant);
+  --_leading-icon-color: var(--md-sys-color-on-surface);
+  --_trailing-icon-color: var(--md-sys-color-on-surface-variant);
+  --_state-layer-color: var(--md-sys-color-on-surface);
+  --_view-container-color: var(--md-sys-color-surface-container-high);
+  --_view-container-shape: var(--md-sys-shape-corner-medium);
+  --_view-min-height: 240px;
+  --_scrim-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+
+  /*
+   * Motion (Compose ExpandedDockedSearchBarWithGap): the container expands on
+   * DefaultSpatial and collapses on FastSpatial; the content fades in over
+   * 100ms after a 50ms delay and out over 100ms (Compose tweens — kept on
+   * the duration / easing tokens). Spatial: motion-scheme spring tokens.
+   */
+  --_expand-duration: var(--md-sys-motion-spring-default-spatial-duration);
+  --_expand-easing: var(--md-sys-motion-spring-default-spatial-easing);
+  --_collapse-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  --_collapse-easing: var(--md-sys-motion-spring-fast-spatial-easing);
+
+  /* While open (and through the collapse) the whole component — scrim,
+     view, bar — stacks above the page. */
+  z-index: 0;
+  transition: z-index 0s linear var(--_collapse-duration);
+}
+
+.wrapper[data-open] {
+  z-index: var(--md-sys-z-search);
+  transition-delay: 0s;
+}
+
+.bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  /* 4dp + 48dp icon slot + 4dp: the icon sits 16dp in, the text starts at 56dp. */
+  padding-inline: 4px 16px;
+  border-radius: var(--_container-shape);
+  background-color: var(--_container-color);
+  color: var(--_input-text-color);
+  cursor: text;
+
+  --md-ripple-color: var(--_state-layer-color);
+}
+
+.bar[data-has-end] {
+  padding-inline-end: 4px;
+}
+
+/* No leading icon (`startIcon={false}`): the text starts 24dp in
+   (m3 search app bar measurements). */
+.bar:not([data-has-start]) {
+  padding-inline-start: 24px;
+}
+
+/* Hovering / pressing an interactive slot child (e.g. a navigation
+   IconButton) shows only that child's own state layer, not the bar's. */
+.bar:has(.slot :is(button, a[href], [role='button']):hover) > .stateLayer {
+  visibility: hidden;
+}
+
+/* Keyboard-only focus indicator around the whole bar (secondary, 3dp,
+   offset 2dp — the FocusRing contract). Shown by JS (`data-focus-visible`)
+   because text inputs match :focus-visible on pointer focus too. */
+.focusRing {
+  composes: ring fill from '../../primitives/FocusRing/FocusRing.module.css';
+}
+
+.bar[data-focus-visible] > .focusRing {
+  display: flex;
+}
+
+/* 48dp leading / trailing slots (Compose: minimumInteractiveComponentSize
+   boxes). They host a decorative icon or an interactive IconButton. */
+.slot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+}
+
+.leading {
+  color: var(--_leading-icon-color);
+}
+
+.trailing {
+  color: var(--_trailing-icon-color);
+}
+
+.glyph {
+  display: inline-flex;
+}
+
+.slot > svg,
+.glyph > svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--_input-text-color);
+  caret-color: var(--_caret-color);
+  text-align: var(--md-search-bar-input-text-align, start);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-large-size);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+.input::placeholder {
+  color: var(--_supporting-text-color);
+  opacity: 1;
+}
+
+/* Hide the native search clear/decoration for a clean MD3 look. */
+.input::-webkit-search-decoration,
+.input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Scrim over the main content while the docked view is open (click closes).
+   It stays in the page (not the top layer, unlike the view) so the in-flow
+   bar keeps stacking above it. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--_scrim-color);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--_collapse-duration) linear,
+    visibility 0s linear var(--_collapse-duration);
+}
+
+.wrapper[data-open] .scrim {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--_expand-duration) linear,
+    visibility 0s;
+}
+
+/* Docked search view (contained style). Reset the UA [popover] box
+   (inset: 0; margin: auto; border; padding; overflow: auto…); the z-index
+   only matters without Popover API support. */
+.view {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  border-radius: var(--_view-container-shape);
+  background-color: var(--_view-container-color);
+  color: inherit;
+  overflow: hidden;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0 round var(--_view-container-shape));
+  transition:
+    clip-path var(--_collapse-duration) var(--_collapse-easing),
+    visibility 0s linear var(--_collapse-duration);
+  /* Keep the top-layer popover rendered through the collapse. Browsers that
+     don't know `allow-discrete` drop this declaration and keep the one above. */
+  transition:
+    clip-path var(--_collapse-duration) var(--_collapse-easing),
+    visibility 0s linear var(--_collapse-duration),
+    display var(--_collapse-duration) allow-discrete,
+    overlay var(--_collapse-duration) allow-discrete;
+}
+
+.view[data-open] {
+  visibility: visible;
+  clip-path: inset(0 0 0 0 round var(--_view-container-shape));
+  transition:
+    clip-path var(--_expand-duration) var(--_expand-easing),
+    visibility 0s;
+}
+
+/* Entering the top layer starts from `display: none` — give the expand
+   motion its starting point. */
+@starting-style {
+  .view[data-open] {
+    clip-path: inset(0 0 100% 0 round var(--_view-container-shape));
+  }
+
+  .view[data-open] .results {
+    opacity: 0;
+  }
+}
+
+.results {
+  box-sizing: border-box;
+  min-height: var(--_view-min-height);
+  max-height: calc(100vh * 2 / 3);
+  max-height: calc(100dvh * 2 / 3);
+  /* …and no taller than the room below the bar (written by the popup helper),
+     so the results scroll inside the view instead of running off-screen —
+     but never below the 240dp minimum. */
+  max-height: max(
+    var(--_view-min-height),
+    min(calc(100dvh * 2 / 3), var(--_popup-available-height, 100dvh))
+  );
+  overflow-y: auto;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short2)
+    var(--md-sys-motion-easing-standard-decelerate);
+}
+
+.view[data-open] .results {
+  opacity: 1;
+  transition: opacity var(--md-sys-motion-duration-short2)
+    var(--md-sys-motion-easing-standard-accelerate)
+    var(--md-sys-motion-duration-short1);
+}
+
+/* Reduced motion (B3): no spatial reveal — the view only fades (the scrim
+   already only fades). */
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    clip-path: none;
+    opacity: 0;
+    transition:
+      opacity var(--md-sys-motion-duration-short2) linear,
+      visibility 0s linear var(--md-sys-motion-duration-short2),
+      display var(--md-sys-motion-duration-short2) allow-discrete,
+      overlay var(--md-sys-motion-duration-short2) allow-discrete;
+  }
+
+  .view[data-open] {
+    clip-path: none;
+    opacity: 1;
+    transition:
+      opacity var(--md-sys-motion-duration-short2) linear,
+      visibility 0s;
+  }
+
+  .results,
+  .view[data-open] .results {
+    opacity: 1;
+    transition: none;
+  }
+
+  @starting-style {
+    .view[data-open] {
+      clip-path: none;
+      opacity: 0;
+    }
+
+    .view[data-open] .results {
+      opacity: 1;
+    }
+  }
+
+  .wrapper {
+    transition-delay: var(--md-sys-motion-duration-short2);
+  }
+}
+
+/*
+ * Full-screen search view (layout="fullscreen") — Compose
+ * ExpandedFullScreenContainedSearchBar (SearchBar.kt FullScreenSearchBarLayout,
+ * isContained = true) with rememberContainedSearchBarState:
+ * - the overlay covers the viewport (a `popover="manual"` element in the top
+ *   layer; z-index only matters without Popover API support),
+ * - surface: SurfaceContainerLow (SearchBarDefaults
+ *   .fullScreenContainedSearchBarColor), shape none, alpha = progress,
+ * - field (header): keeps the bar's 56dp stadium and SurfaceContainerHigh
+ *   (collapsedContainedSearchBarColor); moves from the bar's rect
+ *   (--_collapsed-*, written by JS) to 4dp from the top
+ *   (AppBarWithSearchVerticalPadding) and 8dp from both sides
+ *   (FullScreenExpandedHorizontalPadding), full width minus 16dp,
+ * - results: 8dp below the field (SearchBarVerticalPadding), full width, no
+ *   divider; content fade in 100ms after 50ms (standard accelerate) / out
+ *   100ms (standard decelerate) — the same Compose tweens as the docked view,
+ * - expand and collapse: the FastSpatial spring for the whole progress
+ *   (alpha included — Compose drives both from one spatial animatable),
+ * - window insets: safeDrawing → env(safe-area-inset-*).
+ */
+.fullscreen {
+  --_fs-container-color: var(--md-sys-color-surface-container-low);
+  --_fs-header-color: var(--md-sys-color-surface-container-high);
+  --_fs-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  --_fs-easing: var(--md-sys-motion-spring-fast-spatial-easing);
+  --_fs-top: calc(env(safe-area-inset-top, 0px) + 4px);
+  --_fs-start: calc(env(safe-area-inset-left, 0px) + 8px);
+  --_fs-width: calc(
+    100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px
+  );
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--md-sys-z-modal);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--_input-text-color);
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear var(--_fs-duration);
+  /* Keep the top-layer popover rendered through the collapse. */
+  transition:
+    visibility 0s linear var(--_fs-duration),
+    display var(--_fs-duration) allow-discrete,
+    overlay var(--_fs-duration) allow-discrete;
+}
+
+.fullscreen[data-open] {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.fsSurface {
+  position: absolute;
+  inset: 0;
+  background-color: var(--_fs-container-color);
+  opacity: 0;
+  transition: opacity var(--_fs-duration) var(--_fs-easing);
+}
+
+.fullscreen[data-open] .fsSurface {
+  opacity: 1;
+}
+
+.fsDialog {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+/* The field: `.bar` (look, slots, input) placed over the viewport. */
+.fullscreen .fsHeader {
+  --_container-color: var(--_fs-header-color);
+
+  position: absolute;
+  z-index: 1;
+  top: var(--_collapsed-top, var(--_fs-top));
+  left: var(--_collapsed-left, var(--_fs-start));
+  width: var(--_collapsed-width, var(--_fs-width));
+  transition:
+    top var(--_fs-duration) var(--_fs-easing),
+    left var(--_fs-duration) var(--_fs-easing),
+    width var(--_fs-duration) var(--_fs-easing);
+}
+
+.fullscreen[data-open] .fsHeader {
+  top: var(--_fs-top);
+  left: var(--_fs-start);
+  width: var(--_fs-width);
+}
+
+/* arrow_back points to the inline start. */
+[dir='rtl'] .backIcon {
+  transform: scaleX(-1);
+}
+
+.fsResults {
+  position: absolute;
+  top: calc(var(--_collapsed-top, var(--_fs-top)) + 56px + 8px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition:
+    top var(--_fs-duration) var(--_fs-easing),
+    opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard-decelerate);
+}
+
+.fullscreen[data-open] .fsResults {
+  top: calc(var(--_fs-top) + 56px + 8px);
+  opacity: 1;
+  transition:
+    top var(--_fs-duration) var(--_fs-easing),
+    opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard-accelerate)
+      var(--md-sys-motion-duration-short1);
+}
+
+/* Entering the top layer starts from `display: none`: start the expand at
+   the bar. */
+@starting-style {
+  .fullscreen[data-open] .fsSurface,
+  .fullscreen[data-open] .fsResults {
+    opacity: 0;
+  }
+
+  .fullscreen[data-open] .fsHeader {
+    top: var(--_collapsed-top, var(--_fs-top));
+    left: var(--_collapsed-left, var(--_fs-start));
+    width: var(--_collapsed-width, var(--_fs-width));
+  }
+
+  .fullscreen[data-open] .fsResults {
+    top: calc(var(--_collapsed-top, var(--_fs-top)) + 56px + 8px);
+  }
+}
+
+/* While the view collapses back onto it, the bar stays hidden so the moving
+   field doesn't double it (Compose AppBarWithSearch: alpha 0 while
+   `isExpanded && targetValue == Collapsed`). Opacity, not visibility: the
+   bar input takes focus back meanwhile, and a hidden element would drop it. */
+@keyframes hide-during-collapse {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+.wrapper[data-expanded-once]:not([data-open]) > .bar {
+  animation: hide-during-collapse var(--_fs-collapse-duration) step-end;
+}
+
+.wrapper[data-layout='fullscreen'] {
+  --_fs-collapse-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+}
+
+/* Reduced motion (B3): no spatial expand — the view fades in / out in place,
+   with the field already at the top. */
+@media (prefers-reduced-motion: reduce) {
+  .fullscreen {
+    opacity: 0;
+    transition:
+      opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects-easing),
+      visibility 0s linear var(--md-sys-motion-spring-fast-effects-duration),
+      display var(--md-sys-motion-spring-fast-effects-duration) allow-discrete,
+      overlay var(--md-sys-motion-spring-fast-effects-duration) allow-discrete;
+  }
+
+  .fullscreen[data-open] {
+    opacity: 1;
+    transition:
+      opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects-easing),
+      visibility 0s;
+  }
+
+  .fsSurface,
+  .fullscreen[data-open] .fsSurface,
+  .fsResults,
+  .fullscreen[data-open] .fsResults {
+    opacity: 1;
+    transition: none;
+  }
+
+  .fullscreen .fsHeader,
+  .fullscreen[data-open] .fsHeader {
+    top: var(--_fs-top);
+    left: var(--_fs-start);
+    width: var(--_fs-width);
+    transition: none;
+  }
+
+  .fsResults,
+  .fullscreen[data-open] .fsResults {
+    top: calc(var(--_fs-top) + 56px + 8px);
+  }
+
+  .wrapper[data-layout='fullscreen'] {
+    --_fs-collapse-duration: var(--md-sys-motion-spring-fast-effects-duration);
+  }
+
+  @starting-style {
+    .fullscreen[data-open] {
+      opacity: 0;
+    }
+
+    .fullscreen[data-open] .fsSurface,
+    .fullscreen[data-open] .fsResults {
+      opacity: 1;
+    }
+
+    .fullscreen[data-open] .fsHeader {
+      top: var(--_fs-top);
+      left: var(--_fs-start);
+      width: var(--_fs-width);
+    }
+
+    .fullscreen[data-open] .fsResults {
+      top: calc(var(--_fs-top) + 56px + 8px);
+    }
+  }
+}
+
+/*
+ * Disabled: per-layer colors instead of a blanket opacity (which would
+ * double-dim nested content). Content = on-surface at 38%; container =
+ * on-surface at 4%, matching TextField's filled disabled container.
+ */
+.wrapper[data-disabled] {
+  pointer-events: none;
+}
+
+.wrapper[data-disabled] .bar {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+}
+
+.wrapper[data-disabled] .leading,
+.wrapper[data-disabled] .trailing,
+.wrapper[data-disabled] .input {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.wrapper[data-disabled] .input::placeholder {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+/* Live region announcing the open view (`suggestionsLabel`). */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

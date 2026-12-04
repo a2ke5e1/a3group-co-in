@@ -1,0 +1,288 @@
+/**
+ * Shared listbox popup + options of the exposed dropdown menu (Select and
+ * Autocomplete). Ruling B52 (docs/specs/select.md "Ruling B52", superseding
+ * SE1): the m3 "Text field - Select" / "Text field - Autocomplete" token sets
+ * (md.comp.{filled,outlined}-select / -autocomplete, menu.*), which are the
+ * baseline menu — as Compose ExposedDropdownMenu's defaults
+ * (FilledAutocompleteTokens.MenuContainer*):
+ * SurfaceContainer, CornerExtraSmall (4dp), elevation Level2, 8dp vertical
+ * padding (DropdownMenuVerticalPadding); full-width square options, min 48dp
+ * (menu.list-item.container.height), LabelLarge OnSurface, 24dp
+ * OnSurfaceVariant icons with 12dp icon–text spacing, 16dp horizontal content
+ * padding (ExposedDropdownMenuDefaults.ItemContentPadding); the selected
+ * option only takes the SurfaceContainerHighest container (no check mark —
+ * the set has no selected icon / label token). Optional supporting text
+ * (Option supportingText) = m3 md.comp.menus.menu-item.supporting-text:
+ * BodySmall OnSurfaceVariant. Label and supporting text wrap.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Listbox                                                             */
+
+.listbox {
+  /* md.comp.{filled,outlined}-select / -autocomplete menu tokens (B52). */
+  --_listbox-container-color: var(--md-sys-color-surface-container);
+  --_listbox-container-shape: var(--md-sys-shape-corner-extra-small);
+  /* Public density hooks (B56, #533): set on the Select / Autocomplete root
+     or any ancestor. m3 defines one option height (48dp) and body-small
+     supporting text; denser values are a web adaptation. */
+  --_option-container-height: var(--md-listbox-option-height, 48px);
+  --_option-supporting-text-size: var(
+    --md-listbox-option-supporting-text-size,
+    var(--md-sys-typescale-body-small-size)
+  );
+  --_option-supporting-text-line-height: var(
+    --md-listbox-option-supporting-text-line-height,
+    var(--md-sys-typescale-body-small-line-height)
+  );
+  --_option-label-text-color: var(--md-sys-color-on-surface);
+  --_option-supporting-text-color: var(--md-sys-color-on-surface-variant);
+  --_option-icon-color: var(--md-sys-color-on-surface-variant);
+  --_option-icon-size: 24px;
+  --_option-leading-space: 16px;
+  --_option-trailing-space: 16px;
+  --_option-between-space: 12px;
+  --_option-vertical-space: 8px;
+  --_option-state-layer-color: var(--md-sys-color-on-surface);
+  --_selected-option-container-color: var(--md-sys-color-surface-container-highest);
+
+  /* Reset the UA [popover] / list box. Position (`top` / `left`, flip +
+     clamp), the anchor's width and `--_popup-available-height` are written
+     inline by the shared popup helper (src/internal/usePopupPosition). */
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  z-index: var(--md-sys-z-popup);
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 280px;
+  height: auto;
+  /* Compose calculateMaxHeight: the room on the menu's side minus
+     MenuVerticalMargin (48dp); the helper already keeps 8px. */
+  max-height: max(0px, calc(var(--_popup-available-height, calc(100dvh - 16px)) - 40px));
+  margin: 0;
+  border: 0;
+  padding: 8px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: var(--_listbox-container-shape);
+  background-color: var(--_listbox-container-color);
+  color: var(--_option-label-text-color);
+  box-shadow: var(--md-sys-elevation-shadow-level2);
+  outline: none;
+
+  /* Open/close motion = Compose DropdownMenuContent: scale 0.8 → 1 on
+     FastSpatial + fade on FastEffects, from the field's edge (as Menu).
+     Reduced motion (B3): the spatial token is 0ms, so it only fades. */
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: top center;
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing),
+    transform var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial-easing),
+    display
+      max(
+        var(--md-sys-motion-spring-fast-spatial-duration),
+        var(--md-sys-motion-spring-fast-effects-duration)
+      )
+      allow-discrete,
+    overlay
+      max(
+        var(--md-sys-motion-spring-fast-spatial-duration),
+        var(--md-sys-motion-spring-fast-effects-duration)
+      )
+      allow-discrete;
+}
+
+.listbox[data-open] {
+  display: flex;
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .listbox[data-open] {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.listbox[data-placement='above'] {
+  transform-origin: bottom center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Options                                                             */
+
+.option {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--_option-between-space);
+  box-sizing: border-box;
+  min-height: var(--_option-container-height);
+  /* Wrapped or two-line options keep the m3 menu-item top / bottom space;
+     a one-line option is still 48dp. */
+  padding-block: var(--_option-vertical-space);
+  padding-inline: var(--_option-leading-space) var(--_option-trailing-space);
+  background-color: transparent;
+  color: var(--_option-label-text-color);
+  cursor: pointer;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  -webkit-tap-highlight-color: transparent;
+
+  --md-ripple-color: var(--_option-state-layer-color);
+  --md-focus-ring-offset: -3px;
+
+  /* The selected container color on FastEffects. */
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects-easing);
+}
+
+/* Selected (B52): the m3 select / autocomplete set only changes the list
+   item's container (surface-container-highest). */
+.option[aria-selected='true'] {
+  background-color: var(--_selected-option-container-color);
+}
+
+.option[aria-disabled='true'] {
+  cursor: default;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.option[aria-selected='true'][aria-disabled='true'] {
+  background-color: color-mix(in srgb, var(--_selected-option-container-color) 38%, transparent);
+}
+
+.leading {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--_option-icon-size);
+  height: var(--_option-icon-size);
+  color: var(--_option-icon-color);
+}
+
+.option[aria-disabled='true'] .leading,
+.option[aria-disabled='true'] .supportingText {
+  color: inherit;
+}
+
+.leading svg {
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+/* Label + supporting text, stacked (Compose DropdownMenuItemContent's
+   Column). Both wrap — Compose sets no maxLines and m3 specifies no
+   truncation; the listbox keeps the field's width. */
+.text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.supportingText {
+  color: var(--_option-supporting-text-color);
+  font-family: var(--md-sys-typescale-body-small-font);
+  font-size: var(--_option-supporting-text-size);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  line-height: var(--_option-supporting-text-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+/* Keyboard visual focus (aria-activedescendant — DOM focus stays on the
+   combobox): the shared focus ring, SegmentedMenuTokens.ItemFocusIndicatorColor
+   (secondary), inset 3dp. */
+.focusRing {
+  composes: ring fill from '../../primitives/FocusRing/FocusRing.module.css';
+}
+
+.option[data-focus-visible] .focusRing {
+  display: flex;
+}
+
+/* ------------------------------------------------------------------ */
+/* Filtering (Autocomplete)                                            */
+
+/* m3 menus guidelines: "Menu items ease into their new position as the menu
+   is filtered". The listbox plays a FLIP move (an inline translate the
+   component sets, then clears) on DefaultSpatial, and options that appear
+   fade in on DefaultEffects. Reduced motion (B3): the spatial token is 0ms
+   and the component skips the move entirely. */
+.listbox[data-filterable] .option {
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing),
+    transform var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial-easing),
+    opacity var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects-easing);
+}
+
+/* The "no options" line: an inert, option-sized row of label-large
+   on-surface-variant text (MUI `noOptionsText`). */
+.noOptions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--_option-container-height);
+  padding-block: var(--_option-vertical-space);
+  padding-inline: var(--_option-leading-space) var(--_option-trailing-space);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: default;
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+
+/* ------------------------------------------------------------------ */
+/* High contrast (forced colors)                                       */
+/* ------------------------------------------------------------------ */
+/* Forced colors drop the surface fill and shadow and the selected option's
+   container color: outline the listbox, fill the selected option with
+   Highlight, and paint disabled options GrayText. */
+@media (forced-colors: active) {
+  .listbox {
+    outline: 1px solid CanvasText;
+  }
+
+  .option[aria-selected='true']:not([aria-disabled='true']) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .option[aria-selected='true']:not([aria-disabled='true']) .leading,
+  .option[aria-selected='true']:not([aria-disabled='true']) .supportingText {
+    color: HighlightText;
+  }
+
+  .option[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

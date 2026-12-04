@@ -1,0 +1,186 @@
+/**
+ * MD3 bottom sheet (modal + standard). Values from androidx.compose.material3
+ * SheetBottomTokens: SurfaceContainerLow container, CornerExtraLargeTop (28dp),
+ * elevation Level1, max-width 640dp; drag handle OnSurfaceVariant 32×4 pill with
+ * 22dp vertical padding; modal Scrim @ 0.32.
+ *
+ * Detents (ruling B35): the root is a size container, so the partially
+ * expanded translate `max(50%, 100% - 50cqh)` shows
+ * `min(container / 2, sheet / 2)` of the sheet — Compose
+ * `calculatePartiallyExpandedOffset` with the deterministic flag on.
+ */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--md-sys-z-modal);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Top layer (B45): the open modal root is a `popover="manual"` element —
+     reset the UA [popover] box (fit-content size, margin: auto, border,
+     padding, overflow, Canvas colors) so it renders the same in and out of
+     the top layer. */
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  background-color: transparent;
+  visibility: hidden;
+  pointer-events: none;
+  /* Stay visible until the exit motion has played (#433), then hide —
+     the same delayed-visibility pattern as NavigationDrawer. */
+  transition: visibility 0s linear max(var(--md-sys-motion-duration-medium4), var(--md-sys-motion-spring-default-effects-duration));
+}
+
+.root[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* Partial detent (opt-in) and standard sheets: a size container, so `cqh`
+   in the partial-detent translate is the container (viewport / scaffold)
+   height; clipped, so the off-screen part of the sheet adds no scroll
+   overflow and never paints past the edge. `overflow: clip`, not `hidden`:
+   a hidden-overflow box is still a scroll container, so moving focus into
+   the translated sheet scrolled the root and shifted the scrim and sheet
+   up. Scoped so the default full-height modal sheet renders exactly as
+   before. */
+.root[data-detent='partial'],
+.root[data-variant='standard'] {
+  container-type: size;
+  overflow: clip;
+}
+
+/* Standard: lives in the layout — fills its nearest positioned ancestor (the
+   "scaffold"), sits above the content without a scrim, and lets the page
+   behind it stay interactive (Compose BottomSheetScaffold). */
+.root[data-variant='standard'] {
+  position: absolute;
+  z-index: auto;
+}
+
+.root[data-variant='standard'][data-open] {
+  pointer-events: none;
+}
+
+.root[data-variant='standard'] .sheet {
+  pointer-events: auto;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  opacity: 0;
+  /* Scrim fade: Compose ModalBottomSheet DefaultEffects. */
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects-easing);
+}
+
+.root[data-open] .scrim {
+  opacity: 1;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100% - 56px);
+  overflow: hidden;
+  border-start-start-radius: var(--md-sys-shape-corner-extra-large);
+  border-start-end-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-shadow-level1);
+
+  transform: translateY(100%);
+  transition: transform var(--md-sys-motion-duration-medium4)
+    var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.root[data-open] .sheet {
+  transform: translateY(0);
+}
+
+/* Partially expanded: show min(container / 2, sheet / 2). */
+.root[data-open][data-detent='partial'] .sheet {
+  transform: translateY(max(50%, 100% - 50cqh));
+}
+
+/* Modal sheet mounted already open (#516): an element has no before-change
+   style on its first render, so the open transition would not run. Start it
+   from the closed values instead — the same motion as opening later (Compose
+   ModalBottomSheet always animates in on show). A later open ignores these.
+   The standard sheet lives in the layout (Compose BottomSheetScaffold starts
+   at its initial value without animating), so it is left out. Reduced
+   motion: the transitions are `none`. */
+@starting-style {
+  .root[data-variant='modal'][data-open] .scrim {
+    opacity: 0;
+  }
+
+  .root[data-variant='modal'][data-open] .sheet,
+  .root[data-variant='modal'][data-open][data-detent='partial'] .sheet {
+    transform: translateY(100%);
+  }
+}
+
+.dragHandleRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Interactive handle: 48px-tall touch area (4px pill + 22dp padding above and
+   below, per spec), draggable and click/Enter-dismissable. */
+.dragHandleButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  border: none;
+  background: transparent;
+  margin: 0;
+  padding: 22px 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+  cursor: grab;
+  outline: none;
+  /* Pointer dragging needs the browser's touch gestures suppressed. */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+}
+
+.dragHandleButton:active {
+  cursor: grabbing;
+}
+
+.dragHandle {
+  width: 32px;
+  height: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-on-surface-variant);
+}
+
+.content {
+  overflow-y: auto;
+  padding: 0 16px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .scrim,
+  .sheet {
+    transition: none;
+  }
+}

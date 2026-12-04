@@ -1,0 +1,211 @@
+/**
+ * MD3 (Expressive) Split button. A leading action button joined to a trailing
+ * menu button with a 2dp gap. Per m3.material.io split-button specs (sizes
+ * XS–XL) + Compose SplitButtonDefaults / SplitButton*Tokens.
+ *
+ * Both halves carry Button's own `.button` class plus `data-variant` /
+ * `data-size` (SplitButton.tsx), so everything the spec says is "the same as
+ * buttons" — container / label / state-layer colors, disabled opacities,
+ * outline color and width, typography, icon size, the 48dp touch target
+ * (`::before`) and the press-morph timing (B5) — comes from Button.module.css
+ * and follows every Button fix automatically. This module only adds what is
+ * split-specific: paddings, widths, the joined corners and the chevron.
+ *
+ * Specificity: rules here that must beat Button's `.button:active:not(:disabled)`
+ * (0,3,0) border-radius use at least 0,4,0; plain overrides of `.button`
+ * (0,1,0) properties use 0,2,0.
+ */
+
+.split {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+/* Menu wraps the trailing button in an inline-flex span. */
+.split > :global(span) {
+  display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Geometry                                                                    */
+/* --------------------------------------------------------------------------- */
+
+/* Leading: Compose LeadingButtonMinWidth 48dp (Button's own is 64). The
+   outline width is taken out of the padding so an outlined half keeps the
+   spec width (Compose draws the border inside the shape — IB4). */
+.split .leading {
+  min-width: 48px;
+  padding-inline: calc(var(--_leading-padding-start) - var(--_outline-width, 0px))
+    calc(var(--_leading-padding-end) - var(--_outline-width, 0px));
+}
+
+/* Trailing: fixed spec width (border-box, so the outline is absorbed too).
+   The chevron is centred; the closed-state optical offset is a translate on
+   the chevron itself (Compose horizontalCenterOptically). */
+.split .trailing {
+  width: var(--_trailing-width);
+  min-width: 0;
+  padding-inline: 0;
+}
+
+/* Corners. Outer = round (half the height, so the radius interpolates within
+   the visible range); inner = size token, larger while hovered / focused /
+   pressed (m3.material.io — Compose only changes it on press). */
+.split .leading {
+  border-start-start-radius: calc(var(--_height) / 2);
+  border-end-start-radius: calc(var(--_height) / 2);
+  border-start-end-radius: var(--_inner-corner-size);
+  border-end-end-radius: var(--_inner-corner-size);
+}
+
+.split .trailing {
+  border-start-start-radius: var(--_inner-corner-size);
+  border-end-start-radius: var(--_inner-corner-size);
+  border-start-end-radius: calc(var(--_height) / 2);
+  border-end-end-radius: calc(var(--_height) / 2);
+}
+
+.split .leading:is(:hover, :focus-visible, :active):not(:disabled) {
+  border-start-start-radius: calc(var(--_height) / 2);
+  border-end-start-radius: calc(var(--_height) / 2);
+  border-start-end-radius: var(--_hovered-inner-corner-size);
+  border-end-end-radius: var(--_hovered-inner-corner-size);
+}
+
+.split .trailing:is(:hover, :focus-visible, :active):not(:disabled) {
+  border-start-start-radius: var(--_hovered-inner-corner-size);
+  border-end-start-radius: var(--_hovered-inner-corner-size);
+  border-start-end-radius: calc(var(--_height) / 2);
+  border-end-end-radius: calc(var(--_height) / 2);
+}
+
+/* Signature morph: the open trailing button is fully round in every state
+   (site "selected inner corner 50%", Compose TrailingCheckedShape = Circle). */
+.split[data-open] .trailing,
+.split[data-open] .trailing:is(:hover, :focus-visible, :active):not(:disabled) {
+  border-radius: calc(var(--_height) / 2);
+}
+
+/* Open = selected: color unchanged, only a state layer (site "unlike toggle
+   buttons … only a state layer is applied"; Compose TrailingButtonStateLayerAlpha
+   = pressed state-layer opacity 0.10). */
+.split[data-open] .trailing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--_state-layer-color);
+  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  pointer-events: none;
+}
+
+.chevron {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--_trailing-icon-size);
+  height: var(--_trailing-icon-size);
+  /* Closed: nudged towards the start edge (optical centre). */
+  translate: var(--_chevron-offset) 0;
+  /* Rotation / offset are small spatial moves → FastSpatial (the trailing
+     button's own shape morph stays bounce-free: Button, DefaultEffects). */
+  transition:
+    transform var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial-easing),
+    translate var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial-easing);
+}
+
+[dir='rtl'] .split .chevron {
+  translate: calc(-1 * var(--_chevron-offset)) 0;
+}
+
+.split[data-open] .chevron {
+  translate: 0 0;
+  transform: rotate(180deg);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Sizes (split-specific metrics only; height, typography, leading icon size  */
+/* and icon–label gap come from Button's matching data-size block)             */
+/* --------------------------------------------------------------------------- */
+.split[data-size='xs'] {
+  --_leading-padding-start: 12px;
+  --_leading-padding-end: 10px;
+  --_trailing-width: 48px;
+  --_trailing-icon-size: 22px;
+  --_chevron-offset: -1px;
+  --_inner-corner-size: 4px;
+  --_hovered-inner-corner-size: 8px;
+}
+
+.split[data-size='sm'] {
+  --_leading-padding-start: 16px;
+  --_leading-padding-end: 12px;
+  --_trailing-width: 48px;
+  --_trailing-icon-size: 22px;
+  --_chevron-offset: -1px;
+  --_inner-corner-size: 4px;
+  --_hovered-inner-corner-size: 12px;
+}
+
+.split[data-size='md'] {
+  --_leading-padding-start: 24px;
+  --_leading-padding-end: 24px;
+  --_trailing-width: 56px;
+  --_trailing-icon-size: 26px;
+  --_chevron-offset: -2px;
+  --_inner-corner-size: 4px;
+  --_hovered-inner-corner-size: 12px;
+}
+
+.split[data-size='lg'] {
+  --_leading-padding-start: 48px;
+  --_leading-padding-end: 48px;
+  --_trailing-width: 96px;
+  --_trailing-icon-size: 38px;
+  --_chevron-offset: -3px;
+  --_inner-corner-size: 8px;
+  --_hovered-inner-corner-size: 20px;
+}
+
+.split[data-size='xl'] {
+  --_leading-padding-start: 64px;
+  --_leading-padding-end: 64px;
+  --_trailing-width: 136px;
+  --_trailing-icon-size: 50px;
+  --_chevron-offset: -6px;
+  --_inner-corner-size: 12px;
+  --_hovered-inner-corner-size: 20px;
+}
+
+/* High contrast (forced colors): the halves get their edge from Button's
+   forced-colors rules; the open (checked) trailing button — shown only by a
+   shape change and a state layer in normal mode — fills with Highlight. */
+@media (forced-colors: active) {
+  .split[data-open] .trailing:not(:disabled) {
+    --_container-color: Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .split[data-open] .trailing::after {
+    display: none;
+  }
+
+  .split[data-open] .trailing:not(:disabled) .chevron {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

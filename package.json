@@ -24,6 +24,7 @@
     "google-play-scraper": "^10.0.1",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.446.0",
+    "m3-expressive-react": "file:./packages/m3-expressive-react",
     "markdown-to-jsx": "^7.3.2",
     "material-symbols": "^0.29.1",
     "mongoose": "^9.2.2",

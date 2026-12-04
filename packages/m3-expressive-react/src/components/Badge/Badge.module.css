@@ -1,0 +1,141 @@
+/* =========================================================================== */
+/* Badge — Material Design 3                                                  */
+/* Small (dot) & Large (label) variants                                       */
+/* =========================================================================== */
+
+/* --- Private tokens ------------------------------------------------------ */
+.badge {
+  --_container-color: var(--md-sys-color-error);
+  --_label-text-color: var(--md-sys-color-on-error);
+  --_small-size: 6px;
+  /* Compose Badge: defaultMinSize(16dp) — a minimum, text in sp grows it */
+  --_large-min-size: 16px;
+  --_large-shape: 8px;
+  --_large-padding: 4px;
+  --_large-offset-bottom: 14px;
+  --_large-offset-start: 12px;
+}
+
+.anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+/* --- Base badge ---------------------------------------------------------- */
+.badge {
+  position: absolute;
+  box-sizing: border-box;
+  background-color: var(--_container-color);
+  pointer-events: none;
+  z-index: 1;
+
+  /* Hidden by default; .visible triggers scale-in. Once scaled out the badge
+     also becomes visibility: hidden so assistive technology stops reading it
+     (the visibility switch is delayed until the scale-out has finished).
+     Scale-in: FastSpatial spring token (a small spatial move). Scale-out:
+     the critically damped DefaultEffects, since an overshoot past scale(0)
+     would briefly render a mirrored badge. */
+  transform: scale(0);
+  visibility: hidden;
+  transition:
+    transform var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects-easing),
+    visibility 0s linear var(--md-sys-motion-spring-default-effects-duration);
+}
+
+.visible {
+  transform: scale(1);
+  visibility: visible;
+  transition:
+    transform var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial-easing),
+    visibility 0s linear 0s;
+}
+
+/* Accessible label — announced, never painted, no layout impact */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Small (dot) --------------------------------------------------------- */
+/* Dot top = icon top, dot trailing edge = icon trailing edge */
+.small {
+  width: var(--_small-size);
+  height: var(--_small-size);
+  border-radius: calc(var(--_small-size) / 2);
+  top: 0;
+  inset-inline-end: 0;
+}
+
+/* --- Large (label) ------------------------------------------------------- */
+/* Badge bottom = icon top + 14dp, badge leading edge = icon trailing edge − 12dp.
+   Anchored by its bottom edge (Compose BadgedBox: badgeY = -height + 14dp) so
+   a badge that grows with text scaling extends upward, not over the icon. */
+.large {
+  min-height: var(--_large-min-size);
+  /* never narrower than tall, so a single digit stays a circle when scaled */
+  min-width: max(
+    var(--_large-min-size),
+    var(--md-sys-typescale-label-small-line-height)
+  );
+  /* 8dp at the default size; stays a pill when the label line grows */
+  border-radius: max(
+    var(--_large-shape),
+    calc(var(--md-sys-typescale-label-small-line-height) / 2)
+  );
+  padding-inline: var(--_large-padding);
+
+  /* Label Small typescale */
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  color: var(--_label-text-color);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+
+  bottom: calc(100% - var(--_large-offset-bottom));
+  /* Leading edge offset from trailing edge of icon */
+  inset-inline-start: calc(100% - var(--_large-offset-start));
+  /* Scale from the leading edge */
+  transform-origin: left center;
+}
+
+[dir='rtl'] .large {
+  transform-origin: right center;
+}
+
+/* High contrast (forced colors): the badge is a background fill, which forced
+   colors replaces with Canvas — the dot vanishes and the count becomes bare
+   text. The badge paints its own system colors instead: a CanvasText fill
+   with a Canvas label (opted out so no text backplate is drawn). */
+@media (forced-colors: active) {
+  .badge {
+    forced-color-adjust: none;
+    --_container-color: CanvasText;
+    --_label-text-color: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .visible {
+    transition: none;
+  }
+}

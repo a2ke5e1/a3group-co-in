@@ -1,0 +1,320 @@
+/* ==========================================================================
+   Progress indicators - Material Design 3
+   ========================================================================== */
+
+.linear,
+.circular {
+  --_active-indicator-color: var(--md-sys-color-primary);
+  --_track-color: var(--md-sys-color-secondary-container);
+  --_stop-indicator-color: var(--md-sys-color-primary);
+  /* Determinate progress transition. Compose recommends
+     ProgressIndicatorDefaults.ProgressAnimationSpec — a fixed, non-bouncy
+     spring (DampingRatioNoBouncy / StiffnessVeryLow) that is NOT a
+     MotionScheme key, so it does not switch with ThemeProvider motionScheme
+     and stays on the duration / easing tokens (#314). */
+  --_duration: var(--md-sys-motion-duration-medium4);
+  --_easing: var(--md-sys-motion-easing-standard);
+}
+
+/* --------------------------------------------------------------------------
+   Linear
+   -------------------------------------------------------------------------- */
+
+.linear {
+  --_thickness: 4px;
+  --_wavy-amplitude: 3px;
+  --_gap-size: 4px;
+  --_stop-size: 4px;
+  /* Compose drawStopIndicator: offset = ((height - stop) / 2), at most 6dp */
+  --_stop-trailing-space: min(
+    6px,
+    max(0px, calc((var(--_thickness) - var(--_stop-size)) / 2))
+  );
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--_thickness);
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-full);
+  contain: layout paint;
+}
+
+.linear[data-thickness='8'] {
+  --_thickness: 8px;
+}
+
+.linear[data-shape='wavy'] {
+  height: calc(var(--_thickness) + var(--_wavy-amplitude) * 2);
+}
+
+.linearTrack,
+.linearIndicator,
+.linearWavyIndicator,
+.linearStop,
+.linearIndeterminate,
+.linearIndeterminateTrackSegment,
+.linearIndeterminateSegment,
+.linearReducedMotion,
+.linearReducedMotionTrack,
+.linearReducedMotionSegment {
+  position: absolute;
+  pointer-events: none;
+}
+
+.linearTrack {
+  top: 50%;
+  inset-inline-start: var(--_track-start, 0);
+  inset-inline-end: 0;
+  height: var(--_thickness);
+  background-color: var(--_track-color);
+  border-radius: inherit;
+  transform: translateY(-50%);
+  transition: inset-inline-start var(--_duration) var(--_easing);
+}
+
+.linear[data-shape='wavy'] .linearTrack {
+  transition: none;
+}
+
+/* Any progress > 0 is at least a thickness-sized dot (Compose coerces the
+   round-capped bar into [thickness / 2, width - thickness / 2]). */
+.linearIndicator {
+  top: 50%;
+  inset-inline-start: 0;
+  width: max(var(--_progress), var(--_thickness));
+  max-width: 100%;
+  height: var(--_thickness);
+  background-color: var(--_active-indicator-color);
+  border-radius: inherit;
+  transform: translateY(-50%);
+  transition: width var(--_duration) var(--_easing);
+}
+
+.linearWavyIndicator {
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  overflow: visible;
+}
+
+.linearWavySvg {
+  display: block;
+  overflow: visible;
+}
+
+/* The wave paths are computed from the physical left edge; mirror them in
+   RTL (Compose draws the wavy linear indicator rotated 180° in RTL). */
+[dir='rtl'] .linear .linearWavySvg {
+  transform: scaleX(-1);
+}
+
+.linearWavyPath {
+  fill: none;
+  stroke: var(--_active-indicator-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.linearStop {
+  inset-inline-end: var(--_stop-trailing-space);
+  top: 50%;
+  /* Compose: the stop can't be bigger than the track */
+  width: min(var(--_stop-size), var(--_thickness));
+  height: min(var(--_stop-size), var(--_thickness));
+  background-color: var(--_stop-indicator-color);
+  border-radius: var(--md-sys-shape-corner-full);
+  transform: translateY(-50%);
+}
+
+.linearIndeterminate {
+  inset: 0;
+  overflow: hidden;
+}
+
+.linearIndeterminateTrackSegment,
+.linearIndeterminateSegment,
+.linearReducedMotionTrack,
+.linearReducedMotionSegment {
+  top: 50%;
+  height: var(--_thickness);
+  border-radius: var(--md-sys-shape-corner-full);
+  transform: translateY(-50%);
+}
+
+.linearIndeterminateTrackSegment,
+.linearIndeterminateSegment {
+  will-change: inset-inline-start, width;
+}
+
+.linearIndeterminateTrackSegment,
+.linearReducedMotionTrack {
+  background-color: var(--_track-color);
+}
+
+.linearIndeterminateSegment,
+.linearReducedMotionSegment {
+  background-color: var(--_active-indicator-color);
+}
+
+/* --- Reduced-motion indeterminate (B3) ------------------------------------
+   Under prefers-reduced-motion the stretching two-line animation (and the
+   wave) is replaced by one fixed-length bar sweeping slowly across the
+   track, so the indicator still reads as "in progress". CSS-only: the static
+   (animation-less) frame is the bar at 35%. */
+
+@property --_linear-sweep {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 35%;
+}
+
+.linearReducedMotion {
+  --_sweep-length: 30%;
+
+  display: none;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* track on the inline-start side, ending 4dp before the bar */
+.linearReducedMotionTrack[data-part='start'] {
+  inset-inline-start: 0;
+  inset-inline-end: calc(100% - var(--_linear-sweep) + var(--_gap-size));
+}
+
+.linearReducedMotionSegment {
+  inset-inline-start: max(0%, var(--_linear-sweep));
+  inset-inline-end: max(
+    0%,
+    calc(100% - var(--_linear-sweep) - var(--_sweep-length))
+  );
+}
+
+/* track on the inline-end side, starting 4dp after the bar */
+.linearReducedMotionTrack[data-part='end'] {
+  inset-inline-start: max(
+    0px,
+    calc(var(--_linear-sweep) + var(--_sweep-length) + var(--_gap-size))
+  );
+  inset-inline-end: 0;
+}
+
+@keyframes linear-reduced-motion-sweep {
+  from {
+    --_linear-sweep: -30%;
+  }
+  to {
+    --_linear-sweep: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Circular
+   -------------------------------------------------------------------------- */
+
+.circular {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.circularTrack,
+.circularWavyTrack,
+.circularIndicator {
+  fill: none;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.circularTrack,
+.circularWavyTrack {
+  stroke: var(--_track-color);
+  stroke-linecap: round;
+}
+
+.circularTrack {
+  transition:
+    stroke-dasharray var(--_duration) var(--_easing),
+    stroke-dashoffset var(--_duration) var(--_easing);
+}
+
+.circularIndicator {
+  stroke: var(--_active-indicator-color);
+  stroke-linecap: round;
+  stroke-dasharray: var(--_progress) var(--_remaining-progress);
+  stroke-dashoffset: 0;
+  transition: stroke-dasharray var(--_duration) var(--_easing);
+}
+
+/* Wavy paths are already drawn from 12 o'clock at their exact length. */
+.circular[data-shape='wavy'] .circularIndicator,
+.circular[data-shape='wavy'] .circularWavyTrack {
+  stroke-dasharray: none;
+  transform: none;
+  transition: none;
+}
+
+.circular[data-shape='wavy']:not([data-indeterminate]) .circularTrack {
+  transition: none;
+}
+
+/* Indeterminate: sweep and rotation are driven per frame in JS. */
+.circular[data-indeterminate] .circularTrack,
+.circular[data-indeterminate] .circularIndicator {
+  transition: none;
+}
+
+.circular[data-indeterminate] .circularLayer {
+  transform-origin: center;
+}
+
+@keyframes circular-reduced-motion-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion (B3): state changes are instant; indeterminate progress
+   keeps a minimal motion (linear: slow bar sweep; circular: constant
+   rotation of a fixed arc).
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .linearTrack,
+  .linearIndicator,
+  .circularTrack,
+  .circularIndicator {
+    transition: none;
+  }
+
+  .linear[data-indeterminate] .linearIndeterminate {
+    display: none;
+  }
+
+  .linear[data-indeterminate] .linearReducedMotion {
+    display: block;
+    animation: linear-reduced-motion-sweep 2500ms linear infinite;
+  }
+
+  .circular[data-indeterminate] .circularLayer {
+    animation: circular-reduced-motion-spin 2000ms linear infinite;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Forced colors: background-color is forced to Canvas, which would erase the
+   flat linear indicator. Paint every part with system colors instead
+   (active / stop = CanvasText, track = GrayText), for the SVG strokes too.
+   -------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .linear,
+  .circular {
+    forced-color-adjust: none;
+    --_active-indicator-color: CanvasText;
+    --_stop-indicator-color: CanvasText;
+    --_track-color: GrayText;
+  }
+}

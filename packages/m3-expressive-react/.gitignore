@@ -1,0 +1,19 @@
+node_modules
+dist
+storybook-static
+*.log
+.DS_Store
+coverage
+*.tsbuildinfo
+.playwright-mcp
+# Claude Code: personal state stays local; shared skills/agents are tracked
+.claude/*
+!.claude/skills/
+!.claude/agents/
+.env
+.env.*
+src/components/**/*.mp4
+
+# VRT (Playwright) output
+test-results
+vrt-report

@@ -1,0 +1,323 @@
+/**
+ * MD3 (Expressive) FAB menu. A FAB (regular 56 / medium 80 / large 96)
+ * anchored bottom-trailing that opens a vertical stack of labelled action
+ * items above it. Per m3.material.io / Compose FloatingActionButtonMenu:
+ * items are fully-rounded 56dp pills (medium-button specs) with no elevation,
+ * container/on-container of the chosen color set, 4dp apart and 8dp above the
+ * close button, aligned to the trailing edge by default (`data-alignment`:
+ * start / center; logical — mirrored in RTL). The
+ * FAB morphs into a 56dp close button (20dp icon) pinned to the top-trailing
+ * corner of its footprint. Items reveal from the aligned edge (width + fade),
+ * bottom first; closing hides the top first. 16dp screen margins are the
+ * caller's responsibility.
+ */
+
+.root {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: fit-content;
+
+  /* Color sets map container / on-container (items, tonal FAB) and base
+     (close button, high-emphasis FAB) roles. */
+  --_container-color: var(--md-sys-color-primary-container);
+  --_content-color: var(--md-sys-color-on-primary-container);
+  --_accent-color: var(--md-sys-color-primary);
+  --_on-accent-color: var(--md-sys-color-on-primary);
+
+  /* Closed FAB (Compose ToggleFloatingActionButtonDefaults). */
+  --_fab-size: 56px;
+  --_fab-container-shape: var(--md-sys-shape-corner-large);
+  --_fab-icon-size: 24px;
+  /* Open close button (FabMenuBaselineTokens.CloseButton*). */
+  --_close-size: 56px;
+  --_close-icon-size: 20px;
+}
+
+.root[data-color='secondary'] {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+  --_accent-color: var(--md-sys-color-secondary);
+  --_on-accent-color: var(--md-sys-color-on-secondary);
+}
+
+.root[data-color='tertiary'] {
+  --_container-color: var(--md-sys-color-tertiary-container);
+  --_content-color: var(--md-sys-color-on-tertiary-container);
+  --_accent-color: var(--md-sys-color-tertiary);
+  --_on-accent-color: var(--md-sys-color-on-tertiary);
+}
+
+.root[data-size='medium'] {
+  --_fab-size: 80px;
+  --_fab-container-shape: var(--md-sys-shape-corner-large-increased);
+  --_fab-icon-size: 28px;
+}
+
+.root[data-size='large'] {
+  --_fab-size: 96px;
+  --_fab-container-shape: var(--md-sys-shape-corner-extra-large);
+  --_fab-icon-size: 36px;
+}
+
+/* ---- Item list (stacks upward, trailing-aligned) ---- */
+.list {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.list[data-open] {
+  pointer-events: auto;
+}
+
+/* horizontalAlignment (Compose FloatingActionButtonMenu): `end` is the
+   default above; `start` aligns the items to the FAB's leading edge, `center`
+   centers them over it. */
+.root[data-alignment='start'] {
+  align-items: flex-start;
+}
+
+.root[data-alignment='start'] .list {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  align-items: flex-start;
+}
+
+.root[data-alignment='center'] {
+  align-items: center;
+}
+
+.root[data-alignment='center'] .list {
+  inset-inline: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+/* Item enter / exit (Compose FloatingActionButtonMenuItem): the pill's width
+   grows from the trailing edge on FastSpatial (content stays end-aligned, so
+   it is revealed, not squashed) while it fades in on FastEffects. The clip
+   bleeds --_clip-bleed past the pill so the focus ring is not cut off. */
+.itemSlot {
+  --_clip-bleed: 10px;
+  --_clip-round: calc(28px + var(--_clip-bleed));
+  opacity: 0;
+  clip-path: inset(
+    calc(-1 * var(--_clip-bleed)) calc(-1 * var(--_clip-bleed)) calc(-1 * var(--_clip-bleed))
+      calc(100% + var(--_clip-bleed)) round var(--_clip-round)
+  );
+  transition:
+    opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing) var(--_exit-delay, 0ms),
+    clip-path var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial-easing) var(--_exit-delay, 0ms);
+}
+
+/* RTL: the trailing edge is the left one. */
+[dir='rtl'] .itemSlot {
+  clip-path: inset(
+    calc(-1 * var(--_clip-bleed)) calc(100% + var(--_clip-bleed)) calc(-1 * var(--_clip-bleed))
+      calc(-1 * var(--_clip-bleed)) round var(--_clip-round)
+  );
+}
+
+/* Closed reveal edge per alignment — `start` grows from the leading edge
+   (the mirror of `end`), `center` from the middle. `:where()` keeps these
+   below the open rule's specificity. */
+.root[data-alignment='start'] .itemSlot {
+  clip-path: inset(
+    calc(-1 * var(--_clip-bleed)) calc(100% + var(--_clip-bleed)) calc(-1 * var(--_clip-bleed))
+      calc(-1 * var(--_clip-bleed)) round var(--_clip-round)
+  );
+}
+
+:where([dir='rtl']) .root[data-alignment='start'] .itemSlot {
+  clip-path: inset(
+    calc(-1 * var(--_clip-bleed)) calc(-1 * var(--_clip-bleed)) calc(-1 * var(--_clip-bleed))
+      calc(100% + var(--_clip-bleed)) round var(--_clip-round)
+  );
+}
+
+.root[data-alignment='center'] .itemSlot {
+  clip-path: inset(calc(-1 * var(--_clip-bleed)) 50% calc(-1 * var(--_clip-bleed)) 50% round
+        var(--_clip-round));
+}
+
+.list[data-open] .itemSlot {
+  opacity: 1;
+  clip-path: inset(calc(-1 * var(--_clip-bleed)) round var(--_clip-round));
+  transition-delay: var(--_enter-delay, 0ms);
+}
+
+/* ---- Menu item pill ---- */
+.item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 56px;
+  min-width: 56px;
+  gap: 8px;
+  padding-inline: 24px;
+  appearance: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+
+  --md-ripple-color: var(--_content-color);
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+}
+
+.itemIcon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.itemIcon svg,
+.itemIcon img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Fill-based icons (e.g. Material Symbols, no own fill) take the text color,
+   like every other icon slot. */
+.itemIcon svg {
+  fill: currentColor;
+}
+
+.itemLabel {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- FAB / close button ---- */
+
+/* The closed FAB's footprint — keeps the layout stable while the button
+   shrinks into its top-trailing corner. */
+.fabSlot {
+  position: relative;
+  display: block;
+  width: var(--_fab-size);
+  height: var(--_fab-size);
+}
+
+.fab {
+  /* Tonal closed FAB (default): container roles. */
+  --_toggle-container-color: var(--_container-color);
+  --_toggle-icon-color: var(--_content-color);
+  --_toggle-size: var(--_fab-size);
+  --_toggle-shape: var(--_fab-container-shape);
+  --_toggle-icon-size: var(--_fab-icon-size);
+
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--_toggle-size);
+  height: var(--_toggle-size);
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  border-radius: var(--_toggle-shape);
+  background-color: var(--_toggle-container-color);
+  color: var(--_toggle-icon-color);
+  box-shadow: var(--md-sys-elevation-shadow-level3);
+
+  --md-ripple-color: var(--_toggle-icon-color);
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+
+  /* Compose drives size, corner, and colors from one FastSpatial progress. */
+  transition-property: width, height, border-radius, background-color, color;
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial-easing);
+}
+
+/* High-emphasis closed FAB (`tonal={false}`): base roles. */
+.root:not([data-tonal]) .fab {
+  --_toggle-container-color: var(--_accent-color);
+  --_toggle-icon-color: var(--_on-accent-color);
+}
+
+.root[data-open] .fab {
+  --_toggle-container-color: var(--_accent-color);
+  --_toggle-icon-color: var(--_on-accent-color);
+  --_toggle-size: var(--_close-size);
+  --_toggle-shape: calc(var(--_close-size) / 2);
+  --_toggle-icon-size: var(--_close-icon-size);
+}
+
+.fab:hover {
+  box-shadow: var(--md-sys-elevation-shadow-level4);
+}
+
+.fabIcon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_toggle-icon-size);
+  height: var(--_toggle-icon-size);
+  font-size: var(--_toggle-icon-size);
+  transition-property: width, height, font-size;
+  transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+  transition-timing-function: var(--md-sys-motion-spring-fast-spatial-easing);
+}
+
+.fabIcon svg,
+.fabIcon img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Fill-based icons (e.g. Material Symbols, no own fill) take the text color,
+   like every other icon slot. */
+.fabIcon svg {
+  fill: currentColor;
+}
+
+/* Reduced motion (B3): state changes are instant; items only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .itemSlot,
+  [dir='rtl'] .itemSlot,
+  .root[data-alignment] .itemSlot,
+  .list[data-open] .itemSlot {
+    clip-path: none;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing);
+  }
+
+  .fab,
+  .fabIcon {
+    transition: none;
+  }
+}
