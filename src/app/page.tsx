@@ -5,12 +5,10 @@ import { AppHeader } from "@/components/v3/common/app-header/app-header";
 import { AppCard } from "@/components/v3/common/app-card/app-card";
 import Link from "next/link";
 import Image from "next/image";
-import OutlinedButton from "@/components/common/button/OutlinedButton";
+import { Button } from "m3-expressive-react";
 import YearProgressInfo from "@/docs/yearly-progress/info.json";
 import EyeCareInfo from "@/docs/eye-care/info.json";
 import SoundProfileInfo from "@/docs/sound-profile-scheduler/info.json";
-import { Icon } from "@/components/icon/icon";
-import ElevatedButton from "@/components/common/button/ElevatedButton";
 
 export const metadata: Metadata = {
   title: "A3 Group",
@@ -81,7 +79,7 @@ export default function Home() {
             </div>
             <div className="my-4 flex flex-row flex-wrap gap-4">
               <Link href="/whilehere">
-                <OutlinedButton>Learn More</OutlinedButton>
+                <Button variant="outlined">Learn More</Button>
               </Link>
             </div>
           </div>
@@ -96,8 +94,9 @@ export default function Home() {
             </div>
           </div>
           <Link href="https://t.me/phycalc">
-            <ElevatedButton>
-              <Icon slot="icon">
+            <Button
+              variant="elevated"
+              startIcon={
                 <svg
                   width="18"
                   height="19"
@@ -110,9 +109,10 @@ export default function Home() {
                     fill="#00696D"
                   />
                 </svg>
-              </Icon>
+              }
+            >
               Join
-            </ElevatedButton>
+            </Button>
           </Link>
         </div>
       </main>

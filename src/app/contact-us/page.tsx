@@ -1,8 +1,8 @@
 "use client";
 
-import Button from "@/components/common/button/Button";
-import ElevatedButton from "@/components/common/button/ElevatedButton";
-import { Icon } from "@/components/icon/icon";
+import { Button } from "m3-expressive-react";
+import MailIcon from "@material-symbols/svg-400/rounded/mail.svg?react";
+import RequestQuoteIcon from "@material-symbols/svg-400/rounded/request_quote.svg?react";
 import type { NextPage } from "next";
 import Link from "next/link";
 import { useState } from "react";
@@ -38,10 +38,7 @@ const ContactUs: NextPage = () => {
           </div>
         </div>
         <Link href={"mailto:support@a3group.co.in"}>
-          <Button>
-            <Icon slot="icon">email</Icon>
-            Email
-          </Button>
+          <Button startIcon={<MailIcon />}>Email</Button>
         </Link>
       </div>
 
@@ -55,8 +52,9 @@ const ContactUs: NextPage = () => {
           </div>
         </div>
         <Link href={"https://t.me/phycalc"}>
-          <ElevatedButton>
-            <Icon slot="icon">
+          <Button
+            variant="elevated"
+            startIcon={
               <svg
                 width="18"
                 height="19"
@@ -69,9 +67,10 @@ const ContactUs: NextPage = () => {
                   fill="currentColor"
                 />
               </svg>
-            </Icon>
+            }
+          >
             Join
-          </ElevatedButton>
+          </Button>
         </Link>
       </div>
 
@@ -84,8 +83,7 @@ const ContactUs: NextPage = () => {
             Share your project requirements and get a custom estimate.
           </div>
         </div>
-        <Button onClick={openQuoteModal}>
-          <Icon slot="icon">request_quote</Icon>
+        <Button onClick={openQuoteModal} startIcon={<RequestQuoteIcon />}>
           Get Quote
         </Button>
       </div>

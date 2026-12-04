@@ -1,0 +1,255 @@
+/**
+ * MD3 Navigation drawer. Values from androidx.compose.material3
+ * NavigationDrawerTokens: 360dp width; modal SurfaceContainerLow / standard
+ * Surface; 16dp rounded trailing edge; Scrim @ 0.32 (modal). Items = 56dp full
+ * pills: active SecondaryContainer / OnSecondaryContainer, inactive transparent
+ * / OnSurfaceVariant, LabelLarge, 24dp icon, 12dp side padding. The
+ * dismissible variant shares the standard Surface panel
+ * (DrawerDefaults.standardContainerColor).
+ */
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: 100%;
+  height: 100%;
+  padding: 12px;
+  gap: 4px;
+  overflow-y: auto;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  border-start-end-radius: 16px;
+  border-end-end-radius: 16px;
+}
+
+.drawer[data-variant='modal'] {
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Dismissible (Compose DismissibleNavigationDrawer)                           */
+/* --------------------------------------------------------------------------- */
+/* Inline beside the content, no scrim: closed, it slides off past its
+   inline-start edge by a negative margin, so the next flex / grid sibling
+   takes its space (the content is pushed, not covered). Opens on
+   DefaultSpatial, closes on FastEffects (no bounce), like the modal drawer. */
+.drawer[data-variant='dismissible'] {
+  flex-shrink: 0;
+  margin-inline-start: calc(-1 * min(360px, 100%));
+  visibility: hidden;
+  transition:
+    margin-inline-start var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing),
+    visibility 0s linear var(--md-sys-motion-spring-fast-effects-duration);
+}
+
+.drawer[data-variant='dismissible'][data-open] {
+  margin-inline-start: 0;
+  visibility: visible;
+  transition:
+    margin-inline-start var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial-easing),
+    visibility 0s;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Modal overlay                                                               */
+/* --------------------------------------------------------------------------- */
+.modalRoot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--md-sys-z-modal);
+  display: flex;
+  /* Top layer (B45): the open root is a `popover="manual"` element — reset
+     the UA [popover] box (fit-content size, margin: auto, border, padding,
+     overflow, Canvas colors) so it renders the same in and out of it. */
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  background-color: transparent;
+  visibility: hidden;
+  pointer-events: none;
+  /* Stay visible for the close motion (FastEffects, below). */
+  transition: visibility 0s linear var(--md-sys-motion-spring-fast-effects-duration);
+}
+
+.modalRoot[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  opacity: 0;
+  /* Compose closeDrawerMotionSpec: FastEffects. */
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects-easing);
+}
+
+.modalRoot[data-open] .scrim {
+  opacity: 1;
+  transition: opacity var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects-easing);
+}
+
+.modalRoot .drawer {
+  position: relative;
+  transform: translateX(-100%);
+  /* Compose ModalNavigationDrawer: closes on FastEffects (no bounce) … */
+  transition: transform var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects-easing);
+}
+
+/* The drawer sits at the inline-start edge (the right in RTL), so it must
+   slide off towards that edge rather than across the content (#428). */
+[dir='rtl'] .modalRoot .drawer {
+  transform: translateX(100%);
+}
+
+.modalRoot[data-open] .drawer {
+  transform: translateX(0);
+  /* … and opens on DefaultSpatial (openDrawerMotionSpec). */
+  transition: transform var(--md-sys-motion-spring-default-spatial-duration)
+    var(--md-sys-motion-spring-default-spatial-easing);
+}
+
+/* Modal drawer mounted already open (#516): an element has no before-change
+   style on its first render, so the open transition would not run. Start it
+   from the closed values instead — the same motion as opening later. A later
+   open ignores these. The dismissible drawer is part of the layout and
+   renders its initial state without motion. Reduced motion: the transitions
+   are `none`. */
+@starting-style {
+  .modalRoot[data-open] .scrim {
+    opacity: 0;
+  }
+
+  .modalRoot[data-open] .drawer {
+    transform: translateX(-100%);
+  }
+
+  [dir='rtl'] .modalRoot[data-open] .drawer {
+    transform: translateX(100%);
+  }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Item                                                                        */
+/* --------------------------------------------------------------------------- */
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding-inline: 16px 24px;
+  border: none;
+  border-radius: 28px;
+  background-color: var(--_container-color, transparent);
+  color: var(--_content-color);
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+
+  --_content-color: var(--md-sys-color-on-surface-variant);
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+}
+
+.item[data-selected] {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+  /* Spec: active item label is bold (700); Compose keeps 500 — site wins. */
+  --_label-weight: 700;
+}
+
+/* Inactive item content shifts to on-surface while interacted (site + Compose). */
+.item:not([data-selected]):not(:disabled):is(:hover, :focus-visible, :active) {
+  --_content-color: var(--md-sys-color-on-surface);
+}
+
+/* Hover 0.08 / keyboard-focus 0.10 state layer. Focus is declared after hover
+   so hover + focus shows one layer at 0.10, never a sum (same ruling as the
+   shared Ripple, #194). */
+.item:not(:disabled):is(:hover, :focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--_content-color);
+  opacity: var(--md-sys-state-hover-state-layer-opacity);
+}
+
+.item:not(:disabled):focus-visible::after {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+.item:disabled {
+  cursor: default;
+  pointer-events: none;
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--_content-color);
+  z-index: 1;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  z-index: 1;
+  color: var(--_content-color);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--_label-weight, var(--md-sys-typescale-label-large-weight));
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  flex-shrink: 0;
+  z-index: 1;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalRoot,
+  .scrim,
+  .modalRoot[data-open] .scrim,
+  .modalRoot .drawer,
+  .modalRoot[data-open] .drawer,
+  .drawer[data-variant='dismissible'],
+  .drawer[data-variant='dismissible'][data-open] {
+    transition: none;
+  }
+}

@@ -1,0 +1,270 @@
+/**
+ * MD3 Dialog. Values from androidx.compose.material3 DialogTokens:
+ * SurfaceContainerHigh container, CornerExtraLarge (28dp), elevation Level3,
+ * 280–560dp width, 24dp padding; Secondary icon 24dp, OnSurface HeadlineSmall
+ * title, OnSurfaceVariant BodyMedium text, Primary LabelLarge actions; Scrim
+ * @ 0.32.
+ */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--md-sys-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  /* Top layer (B45): the open root is a `popover="manual"` element — reset
+     the UA [popover] box (fit-content size, margin: auto, border, overflow,
+     Canvas colors) so it renders the same in and out of the top layer. */
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background-color: transparent;
+  visibility: hidden;
+  pointer-events: none;
+  /* Stay visible until the exit motion has played (#433), then hide —
+     the same delayed-visibility pattern as NavigationDrawer. */
+  transition: visibility 0s linear var(--md-sys-motion-duration-medium2);
+}
+
+.root[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-standard);
+}
+
+.root[data-open] .scrim {
+  opacity: 1;
+}
+
+.dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  /* Basic dialog width: m3 / Compose AlertDialog 280–560dp (sizeIn). Host
+     overrides (B46): --md-dialog-container-min-width / -max-width. */
+  min-width: var(--md-dialog-container-min-width, 280px);
+  max-width: var(--md-dialog-container-max-width, 560px);
+  max-height: calc(100% - 48px);
+  /* Only the body scrolls (B46); this is a last resort for a viewport too
+     short for the headline and actions themselves. */
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-shadow-level3);
+
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity var(--md-sys-motion-duration-short4)
+      var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-medium2)
+      var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.root[data-open] .dialog {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--md-sys-color-secondary);
+}
+
+.icon svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* Host-CSS hardening: page typography / prose CSS (Infima `.markdown
+   h1:first-child` 0,2,1, `.markdown li + li` 0,1,2, Tailwind Typography,
+   CMS styles) out-specifies a single-class reset. The repeated class
+   (0,3,0) keeps this element's margins under the component's control
+   without !important. */
+.title.title.title {
+  margin: 0 0 16px;
+}
+
+/* Icon dialogs center the title. */
+.dialog[data-has-icon] .title {
+  text-align: center;
+}
+
+.title {
+  flex-shrink: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+
+/* The body is the scroll container (B46 — m3 "the dialog title is pinned at
+   the top, with buttons pinned at the bottom"; Compose AlertDialog's text
+   slot is weight(1f, fill = false)): its content height when it fits, and
+   it shrinks and scrolls when it doesn't, while the icon / headline /
+   actions keep their size. The scrollport spans the container's 24dp side
+   padding (the padding moves inside), so focus rings at the content's edges
+   aren't clipped and a classic scrollbar sits at the container edge; the
+   content box is unchanged. */
+.body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-inline: -24px;
+  padding-inline: 24px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-body-medium-font);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Full-screen dialog                                                          */
+/* --------------------------------------------------------------------------- */
+.root[data-full-screen] {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.dialog[data-full-screen] {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background-color: var(--md-sys-color-surface);
+  box-shadow: none;
+  transform: translateY(24px);
+}
+
+.root[data-full-screen][data-open] .dialog {
+  transform: translateY(0);
+}
+
+/* Mounted already open (#516): an element has no before-change style on its
+   first render, so the open transition would not run. Start it from the
+   closed values instead — the same motion as opening later. A later open
+   (the closed root already rendered) ignores these. Reduced motion: the
+   transitions are `none`, so the dialog still appears at once. */
+@starting-style {
+  .root[data-open] .scrim {
+    opacity: 0;
+  }
+
+  .root[data-open] .dialog {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  .root[data-full-screen][data-open] .dialog {
+    transform: translateY(24px);
+  }
+}
+
+.fsHeader {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding-inline: 4px 16px;
+  flex-shrink: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+.fsTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-size: var(--md-sys-typescale-title-large-size);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Host-CSS hardening — see .title.title.title. */
+.fsTitle.fsTitle.fsTitle {
+  margin: 0;
+}
+
+.fsActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Only the body scrolls under the fixed top bar (B46); min-height: 0 lets
+   the flex item shrink below its content instead of growing the dialog. */
+.fsBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 24px 24px;
+}
+
+/* High contrast (forced colors): the container fill and shadow and the scrim
+   are all dropped (fills become Canvas), so the dialog floated edgeless over
+   an undimmed page. Outline the container (outlines take no space) and let
+   the scrim paint its own translucent CanvasText. The full-screen dialog
+   covers the viewport and needs neither. */
+@media (forced-colors: active) {
+  .dialog:not([data-full-screen]) {
+    outline: 1px solid CanvasText;
+  }
+
+  .scrim {
+    forced-color-adjust: none;
+    background-color: color-mix(in srgb, CanvasText 40%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .scrim,
+  .dialog {
+    transition: none;
+  }
+}

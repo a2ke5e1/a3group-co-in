@@ -1,0 +1,338 @@
+/**
+ * MD3 IconButton. 4 variants, toggle support, Expressive size/width scale and
+ * shape morph. Width = icon + 2×padding so it reproduces the spec container
+ * widths exactly. Shape state (round / square / selected-swap / pressed) is
+ * resolved in JS into a single data-shape-state attribute for clean precedence.
+ * Press and selected morphs do not bounce (Compose shapeForInteraction uses
+ * DefaultEffects 1.0/1600 "to prevent any bounce"; site 0.9/1400) → the
+ * --md-sys-motion-spring-default-effects-* tokens, as Button's plain press
+ * morph (docs/audits/iconbutton.md IB6, #314).
+ * Reduced motion: instant (Phase B B3).
+ * Values: docs/md3-token-reference.md + MD3 icon-button specs.
+ *
+ * Host-slot contract (public, inherited custom properties; unset = standalone
+ * spec appearance). Hosts such as TopAppBar / BottomAppBar / Toolbar set them on
+ * their slot containers — the CSS analogue of Compose providing
+ * `LocalContentColor` (which the standard IconButton inherits) and of
+ * `minimumInteractiveComponentSize` taking 48dp of layout:
+ *   --md-icon-button-icon-color               standard variant icon + state layer
+ *   --md-icon-button-selected-icon-color      standard toggle, selected: icon + state layer
+ *   --md-icon-button-selected-container-color standard toggle, selected: container
+ *   --md-icon-button-layout-min-size          minimum layout footprint (e.g. 48px);
+ *                                             filled with symmetric margins, the
+ *                                             visual container keeps its size
+ * Only the `standard` variant consumes the colors (filled / tonal / outlined keep
+ * their own spec colors, as in Compose); disabled colors always win.
+ */
+
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  appearance: none;
+  /* 0 unless a host sets --md-icon-button-layout-min-size (see contract). */
+  margin: max(0px, (var(--md-icon-button-layout-min-size, 0px) - var(--_height)) / 2)
+    max(
+      0px,
+      (var(--md-icon-button-layout-min-size, 0px) - var(--_icon-size) - 2 * var(--_pad)) /
+        2
+    );
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+
+  height: var(--_height);
+  padding-inline: var(--_pad);
+
+  /* Defaults (= standard / non-toggle neutral appearance; host-overridable). */
+  --_container-color: transparent;
+  --_icon-color: var(--md-icon-button-icon-color, var(--md-sys-color-on-surface-variant));
+  --_state-layer-color: var(
+    --md-icon-button-icon-color,
+    var(--md-sys-color-on-surface-variant)
+  );
+  --_outline-width: 0px;
+  --_outline-color: transparent;
+
+  /* The outline is painted by ::after inside the container (Compose draws the
+     Surface border inside the shape), so it never widens the button and the
+     state layer / focus ring stay aligned with the outer edge. */
+  border: none;
+  border-radius: var(--_shape-round);
+  background-color: var(--_container-color);
+  color: var(--_icon-color);
+
+  --md-ripple-color: var(--_state-layer-color);
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+
+  /* Shape: Compose shapeForInteraction animates press / selected morphs with
+     MotionSchemeKeyTokens.DefaultEffects (bounce-free, scheme-independent).
+     Colors: FastEffects. Reduced motion: instant (rule at the end). */
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing),
+    color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing),
+    border-radius var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects-easing);
+}
+
+/* Outline (outlined variant): drawn inside the container like Compose's
+   Surface border — no layout contribution, on top of the state layer. */
+.iconButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--_outline-width) solid var(--_outline-color);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Expanded 48dp minimum touch target, centered, without affecting layout size. */
+.iconButton::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+}
+
+.icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_icon-size);
+  height: var(--_icon-size);
+  font-size: var(--_icon-size);
+  color: inherit;
+}
+
+.icon svg,
+.icon img {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Shape state (single attribute, computed in JS: round | square | pressed)    */
+/* --------------------------------------------------------------------------- */
+.iconButton[data-shape-state='round'] {
+  border-radius: var(--_shape-round);
+}
+.iconButton[data-shape-state='square'] {
+  border-radius: var(--_shape-square);
+}
+/* Press wins over the resting/selected shape (higher specificity + last). */
+.iconButton:active:not(:disabled) {
+  border-radius: var(--_shape-pressed);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Sizes (Expressive scale)                                                    */
+/* --------------------------------------------------------------------------- */
+.iconButton[data-size='xs'] {
+  --_height: 32px;
+  --_icon-size: 20px;
+  --_pad: var(--_pad-default);
+  --_pad-narrow: 4px;
+  --_pad-default: 6px;
+  --_pad-wide: 10px;
+  --_shape-round: calc(var(--_height) / 2);
+  --_shape-square: var(--md-sys-shape-corner-medium);
+  --_shape-pressed: var(--md-sys-shape-corner-small);
+}
+.iconButton[data-size='sm'] {
+  --_height: 40px;
+  --_icon-size: 24px;
+  --_pad: var(--_pad-default);
+  --_pad-narrow: 4px;
+  --_pad-default: 8px;
+  --_pad-wide: 14px;
+  --_shape-round: calc(var(--_height) / 2);
+  --_shape-square: var(--md-sys-shape-corner-medium);
+  --_shape-pressed: var(--md-sys-shape-corner-small);
+}
+.iconButton[data-size='md'] {
+  --_height: 56px;
+  --_icon-size: 24px;
+  --_pad: var(--_pad-default);
+  --_pad-narrow: 12px;
+  --_pad-default: 16px;
+  --_pad-wide: 24px;
+  --_shape-round: calc(var(--_height) / 2);
+  --_shape-square: var(--md-sys-shape-corner-large);
+  --_shape-pressed: var(--md-sys-shape-corner-medium);
+}
+.iconButton[data-size='lg'] {
+  --_height: 96px;
+  --_icon-size: 32px;
+  --_pad: var(--_pad-default);
+  --_pad-narrow: 16px;
+  --_pad-default: 32px;
+  --_pad-wide: 48px;
+  --_shape-round: calc(var(--_height) / 2);
+  --_shape-square: var(--md-sys-shape-corner-extra-large);
+  --_shape-pressed: var(--md-sys-shape-corner-large);
+}
+.iconButton[data-size='xl'] {
+  --_height: 136px;
+  --_icon-size: 40px;
+  --_pad: var(--_pad-default);
+  --_pad-narrow: 32px;
+  --_pad-default: 48px;
+  --_pad-wide: 72px;
+  --_shape-round: calc(var(--_height) / 2);
+  --_shape-square: var(--md-sys-shape-corner-extra-large);
+  --_shape-pressed: var(--md-sys-shape-corner-large);
+}
+
+/* Width variants */
+.iconButton[data-width='narrow'] {
+  --_pad: var(--_pad-narrow);
+}
+.iconButton[data-width='wide'] {
+  --_pad: var(--_pad-wide);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Variants — base appearance = non-toggle resting                             */
+/* --------------------------------------------------------------------------- */
+.iconButton[data-variant='filled'] {
+  --_container-color: var(--md-sys-color-primary);
+  --_icon-color: var(--md-sys-color-on-primary);
+  --_state-layer-color: var(--md-sys-color-on-primary);
+}
+.iconButton[data-variant='tonal'] {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+  --_state-layer-color: var(--md-sys-color-on-secondary-container);
+}
+.iconButton[data-variant='outlined'] {
+  --_container-color: transparent;
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --_state-layer-color: var(--md-sys-color-on-surface-variant);
+  --_outline-color: var(--md-sys-color-outline-variant);
+  --_outline-width: 1px;
+}
+.iconButton[data-variant='outlined'][data-size='lg'] {
+  --_outline-width: 2px;
+}
+.iconButton[data-variant='outlined'][data-size='xl'] {
+  --_outline-width: 3px;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Toggle states (data-selected present only in toggle mode)                   */
+/* --------------------------------------------------------------------------- */
+/* Filled — unselected uses a neutral surface fill. */
+.iconButton[data-variant='filled'][data-selected='false'] {
+  --_container-color: var(--md-sys-color-surface-container);
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --_state-layer-color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Selected appearances. */
+.iconButton[data-variant='standard'][data-selected='true'] {
+  --_container-color: var(--md-icon-button-selected-container-color, transparent);
+  --_icon-color: var(--md-icon-button-selected-icon-color, var(--md-sys-color-primary));
+  --_state-layer-color: var(
+    --md-icon-button-selected-icon-color,
+    var(--md-sys-color-primary)
+  );
+}
+.iconButton[data-variant='tonal'][data-selected='true'] {
+  --_container-color: var(--md-sys-color-secondary);
+  --_icon-color: var(--md-sys-color-on-secondary);
+  --_state-layer-color: var(--md-sys-color-on-secondary);
+}
+.iconButton[data-variant='outlined'][data-selected='true'] {
+  --_container-color: var(--md-sys-color-inverse-surface);
+  --_icon-color: var(--md-sys-color-inverse-on-surface);
+  --_state-layer-color: var(--md-sys-color-inverse-on-surface);
+  --_outline-width: 0px;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Disabled — every rule is >= 0,3,0 and comes after the toggle-state rules, */
+/* so disabled colors win regardless of selection (Compose checks !enabled    */
+/* first). Container 10% (DisabledContainerOpacity); outlined outline =       */
+/* outline-variant @ 0.38 (outlinedIconButtonVibrantBorder(enabled = false)). */
+/* --------------------------------------------------------------------------- */
+.iconButton:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+.iconButton[data-variant]:disabled {
+  --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_state-layer-color: transparent;
+}
+.iconButton[data-variant='standard']:disabled {
+  --_container-color: transparent;
+}
+.iconButton[data-variant='filled']:disabled,
+.iconButton[data-variant='tonal']:disabled {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
+.iconButton[data-variant='outlined']:disabled {
+  --_container-color: transparent;
+  --_outline-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
+}
+.iconButton[data-variant='outlined'][data-selected='true']:disabled {
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  --_outline-width: 0px;
+}
+
+/* --------------------------------------------------------------------------- */
+/* High contrast (forced colors)                                               */
+/* --------------------------------------------------------------------------- */
+/* Forced colors replaces the container fill with Canvas, so filled / tonal
+   buttons lose their edge and the toggle-selected state disappears. Reuse the
+   ::after outline (drawn inside the container, no layout change): ButtonText
+   edge for filled / tonal, Highlight fill + HighlightText icon when selected
+   (all variants, standard included), GrayText when disabled. */
+@media (forced-colors: active) {
+  .iconButton[data-variant='filled'],
+  .iconButton[data-variant='tonal'] {
+    --_outline-width: 1px;
+    --_outline-color: ButtonText;
+  }
+
+  .iconButton[data-variant][data-selected='true'] {
+    --_container-color: Highlight;
+    --_icon-color: HighlightText;
+    --_outline-width: 1px;
+    --_outline-color: Highlight;
+  }
+
+  .iconButton[data-variant]:disabled {
+    --_icon-color: GrayText;
+    --_container-color: transparent;
+    --_outline-color: GrayText;
+  }
+
+  .iconButton[data-variant][data-selected='true']:disabled {
+    --_container-color: GrayText;
+    --_icon-color: Canvas;
+  }
+
+  .iconButton[data-variant='outlined']:disabled,
+  .iconButton[data-variant='outlined'][data-selected='true']:disabled {
+    --_outline-width: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconButton {
+    transition: none;
+  }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
+import "m3-expressive-react/styles.css";
+import { ThemeProvider } from "m3-expressive-react";
 import "./globals.css";
 import Header from "@/components/v3/common/header/header";
 
@@ -20,10 +22,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <ThemeProvider
+        as="body"
+        seedColor="#00696D"
+        mode="light"
+        className={roboto.className}
+      >
         <Header />
         <main>{children}</main>
-      </body>
+      </ThemeProvider>
     </html>
   );
 }

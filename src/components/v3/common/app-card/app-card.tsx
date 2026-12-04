@@ -1,8 +1,7 @@
 import Image from "next/image";
 
-import Button from "@/components/common/button/Button";
-import OutlinedButton from "@/components/common/button/OutlinedButton";
-import { Icon } from "@/components/icon/icon";
+import { Button } from "m3-expressive-react";
+import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg?react";
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import React from "react";
@@ -64,16 +63,13 @@ const AppCard = React.forwardRef<HTMLDivElement, AppCardProps>(
           <div className="my-4 flex flex-row flex-wrap gap-4">
             {links.download && (
               <Link href={links.download}>
-                <Button>
-                  <Icon slot="icon">download</Icon>
-                  Download
-                </Button>
+                <Button startIcon={<DownloadIcon />}>Download</Button>
               </Link>
             )}
 
             {links.learnMore && (
               <Link href={links.learnMore}>
-                <OutlinedButton>Learn More</OutlinedButton>
+                <Button variant="outlined">Learn More</Button>
               </Link>
             )}
           </div>

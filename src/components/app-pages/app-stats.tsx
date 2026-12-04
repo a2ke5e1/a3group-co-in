@@ -1,5 +1,7 @@
 import React from "react";
-import { Icon } from "../icon/icon";
+import DownloadIcon from "@material-symbols/svg-400/rounded/download.svg?react";
+import StarIcon from "@material-symbols/svg-400/rounded/star.svg?react";
+import ReviewsIcon from "@material-symbols/svg-400/rounded/reviews.svg?react";
 
 export interface AppStatsProps extends React.HTMLAttributes<HTMLDivElement> {
   downloads: number;
@@ -16,7 +18,7 @@ export const AppStats = React.forwardRef<HTMLDivElement, AppStatsProps>(
         {...props}
       >
         <div className="flex flex-row gap-2 items-center">
-          <Icon>download</Icon>
+          <DownloadIcon className="h-6 w-6" />
           <div className="flex flex-col items-center">
             <h1 className="text-title-large font-bold">{downloads.toLocaleString()}</h1>
             <p className="text-body-small">Downloads</p>
@@ -24,7 +26,7 @@ export const AppStats = React.forwardRef<HTMLDivElement, AppStatsProps>(
         </div>
 
         <div className="flex flex-row gap-2 items-center">
-          <Icon>star</Icon>
+          <StarIcon className="h-6 w-6" />
           <div className="flex flex-col items-center">
             <h1 className="text-title-large font-bold">{rating.toFixed(2)}</h1>
             <p className="text-body-small">Rating</p>
@@ -32,7 +34,7 @@ export const AppStats = React.forwardRef<HTMLDivElement, AppStatsProps>(
         </div>
 
         <div className="flex flex-row gap-2 items-center">
-          <Icon>reviews</Icon>
+          <ReviewsIcon className="h-6 w-6" />
           <div className="flex flex-col items-center">
             <h1 className="text-title-large font-bold">{reviews.toLocaleString()}</h1>
             <p className="text-body-small">Reviews</p>

@@ -16,6 +16,25 @@ const nextConfig = {
     ],
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
+  turbopack: {
+    rules: {
+      "*.svg": {
+        condition: {
+          query: /[?&]react(?=&|$)/,
+        },
+        loaders: [
+          {
+            loader: "@svgr/webpack",
+            options: {
+              icon: true,
+              svgProps: { fill: "currentColor" },
+            },
+          },
+        ],
+        as: "*.js",
+      },
+    },
+  },
 };
 
 module.exports = withMDX(nextConfig);

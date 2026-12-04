@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Icon } from "@/components/icon/icon";
+import StarFillIcon from "@material-symbols/svg-400/rounded/star-fill.svg?react";
 import { cn } from "@/lib/utils";
 
 export interface TestimonialsItem {
@@ -37,12 +37,10 @@ const Testimonials = React.forwardRef<HTMLDivElement, TestimonialsProps>(
                 </div>
                 <div className="flex flex-row gap-1">
                   {Array.from({ length: Number(review.rating) }, (_, i) => (
-                    <Icon
+                    <StarFillIcon
                       key={i}
-                      className="material-symbols-rounded-selected text-primary w-4"
-                    >
-                      star
-                    </Icon>
+                      className="text-primary h-4 w-4"
+                    />
                   ))}
                 </div>
               </div>

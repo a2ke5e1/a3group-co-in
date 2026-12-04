@@ -6,10 +6,9 @@ import Image from "next/image";
 import YearProgressInfo from "@/docs/yearly-progress/info.json";
 import EyeCareInfo from "@/docs/eye-care/info.json";
 import SoundProfileInfo from "@/docs/sound-profile-scheduler/info.json";
-import { Icon } from "@/components/icon/icon";
+import QuickPhrasesIcon from "@material-symbols/svg-400/rounded/quick_phrases.svg?react";
 import Link from "next/link";
-import ElevatedButton from "@/components/common/button/ElevatedButton";
-import OutlinedButton from "@/components/common/button/OutlinedButton";
+import { Button } from "m3-expressive-react";
 
 export const metadata: Metadata = {
   title: "Our Apps | A3 Group",
@@ -66,7 +65,7 @@ export default function Home() {
             </div>
             <div className="my-4 flex flex-row flex-wrap gap-4">
               <Link href="/whilehere">
-                <OutlinedButton>Learn More</OutlinedButton>
+                <Button variant="outlined">Learn More</Button>
               </Link>
             </div>
           </div>
@@ -91,10 +90,9 @@ export default function Home() {
             </div>
           </div>
           <Link href="/contact-us">
-            <ElevatedButton>
-              <Icon slot="icon">quick_phrases</Icon>
+            <Button variant="elevated" startIcon={<QuickPhrasesIcon />}>
               Contact Us
-            </ElevatedButton>
+            </Button>
           </Link>
         </div>
       </main>

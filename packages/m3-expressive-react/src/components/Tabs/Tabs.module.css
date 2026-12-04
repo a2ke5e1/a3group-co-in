@@ -1,0 +1,312 @@
+/**
+ * MD3 Tabs. Values from m3.material.io Tabs specs + androidx.compose.material3
+ * Primary/SecondaryNavigationTab tokens (see docs/audits/tabs.md): Surface
+ * row, TitleSmall labels, 24dp icons, 48dp (label, leading icon) / 64dp (icon+label)
+ * height, 16dp horizontal padding. Fixed tabs are equal width; scrollable tabs
+ * size to content (90dp min) with 52dp edge padding. One sliding indicator:
+ * primary = content-width (min 24dp) 3dp bar, top corners 3dp; secondary =
+ * full-tab-width 2dp line. Bottom divider OutlineVariant 1dp.
+ *
+ * Host custom property (set on the Tabs element or an ancestor):
+ *   --md-tabs-container-color   row container color (default Surface, both
+ *                               variants; Compose TabRow `containerColor`)
+ */
+
+.tabs {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  align-items: stretch;
+  --_container-color: var(--md-tabs-container-color, var(--md-sys-color-surface));
+  background-color: var(--_container-color);
+  box-shadow: inset 0 -1px 0 0 var(--md-sys-color-outline-variant);
+}
+
+/* Scrollable tabs: content-width tabs that scroll horizontally, with
+   Compose `ScrollableTabRowEdgeStartPadding` (52dp) at both ends. */
+.tabs[data-scrollable] {
+  overflow-x: auto;
+  padding-inline: 52px;
+  scrollbar-width: none;
+}
+
+.tabs[data-scrollable]::-webkit-scrollbar {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Tab                                                                         */
+/* --------------------------------------------------------------------------- */
+.tab {
+  position: relative;
+  display: inline-flex;
+  /* Fixed tabs: "divided into equal sections" (Compose rowWidth / tabCount). */
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Link (navigation) tabs render as <a>. */
+  text-decoration: none;
+
+  color: var(--_label-text-color);
+  font-family: var(--md-sys-typescale-title-small-font);
+  font-size: var(--md-sys-typescale-title-small-size);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  /* Compose `TabTransition`: FastEffects towards unselected, DefaultEffects
+     towards selected (rule below). */
+  transition: color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects-easing);
+
+  --_label-text-color: var(--md-sys-color-on-surface-variant);
+  --md-ripple-color: var(--_state-layer-color);
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+  /* Spec focus indicator offset -3dp: the ring stays inside the tab (no
+     overlap with neighbours, no clipping by the scrollable container). */
+  --md-focus-ring-offset: -3px;
+}
+
+/* Scrollable tabs: content width, 90dp minimum (ScrollableTabRowMinTabWidth). */
+.tabs[data-scrollable] .tab {
+  flex: 0 0 auto;
+  min-width: 90px;
+}
+
+.tab[data-with-icon] {
+  /* Icon stacked above a label (LargeTabHeight); set only when both exist. */
+  min-height: 64px;
+}
+
+/* Leading icon (Compose LeadingIconTab, Tab.kt): a 48dp row (SmallTabHeight =
+   PrimaryNavigationTabTokens.ContainerHeight), 16dp horizontal padding, 8dp
+   between the icon and the label (TextDistanceFromLeadingIcon). */
+.tab[data-icon-position='start'] {
+  min-height: 48px;
+}
+
+/* State layer: primary tabs tint with Primary, except inactive hover/focus
+   which use OnSurface (inactive pressed stays Primary); secondary = OnSurface. */
+.tabs[data-variant='primary'] .tab {
+  --_state-layer-color: var(--md-sys-color-primary);
+}
+
+.tabs[data-variant='primary'] .tab:not([data-selected]):not(:active) {
+  --_state-layer-color: var(--md-sys-color-on-surface);
+}
+
+.tabs[data-variant='secondary'] .tab {
+  --_state-layer-color: var(--md-sys-color-on-surface);
+}
+
+/* Inactive hover / focus / pressed content: OnSurface (both variants). */
+.tab:not([data-selected]):hover,
+.tab:not([data-selected]):focus-visible,
+.tab:not([data-selected]):active {
+  --_label-text-color: var(--md-sys-color-on-surface);
+}
+
+/* Active content colors per variant. */
+.tabs[data-variant='primary'] .tab[data-selected] {
+  --_label-text-color: var(--md-sys-color-primary);
+}
+
+.tabs[data-variant='secondary'] .tab[data-selected] {
+  --_label-text-color: var(--md-sys-color-on-surface);
+}
+
+.tab:disabled,
+.tab[aria-disabled='true'] {
+  cursor: default;
+  pointer-events: none;
+  --_label-text-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.icon,
+.label {
+  position: relative;
+  z-index: 1;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Leading-icon content box (icon + 8dp + label): one box, so the primary
+   indicator spans both (Compose matchContentSize on the Row). */
+.content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.content > .icon {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Badge — a <Badge> passed through `badge`. It takes no layout space (Compose */
+/* BadgedBox measures the anchor only), so the label stays centered and the    */
+/* indicator keeps following the label / icon.                                */
+/* --------------------------------------------------------------------------- */
+
+/* On the icon: the childless Badge anchor sits on the icon's top-end corner,
+   so Badge's own BadgedBox offsets apply to the 24dp icon (dot inside the
+   corner, Compose BadgeOffset 6dp; large badge 12dp in / 14dp down,
+   BadgeWithContent{Horizontal,Vertical}Offset). */
+.icon > .iconBadge {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+}
+
+/* Text-only tab: the badge follows the label, 4dp after it, vertically
+   centered on it (m3 tabs anatomy "Badge (optional)", 4dp text–badge gap). */
+.labelGroup {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.labelBadge {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(100% + 4px);
+  display: flex;
+  translate: 0 -50%;
+}
+
+/* The badge sizes the group-relative wrapper instead of offsetting from an
+   anchor (Badge's BadgedBox insets do not apply here). */
+.labelBadge [data-size] {
+  position: static;
+}
+
+/* Badge text read after the label — announced, never painted. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tab[data-selected] {
+  transition: color var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects-easing);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Active indicator — one element for the row, positioned from JS under the    */
+/* selected tab, sliding between tabs (Compose TabIndicatorOffsetNode:        */
+/* DefaultSpatial, motion-scheme spring tokens).                               */
+/* --------------------------------------------------------------------------- */
+.indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background-color: var(--md-sys-color-primary);
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    transform var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial-easing),
+    width var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial-easing);
+}
+
+.indicator[hidden] {
+  display: none;
+}
+
+/* Primary: top corners 3dp (m3 table 3,3,0,0). */
+.tabs[data-variant='primary'] > .indicator {
+  border-start-start-radius: 3px;
+  border-start-end-radius: 3px;
+}
+
+/* Secondary: 2dp full-width square line. */
+.tabs[data-variant='secondary'] > .indicator {
+  height: 2px;
+}
+
+/* High contrast (forced colors): the indicator and the bottom divider are
+   background / box-shadow paints, which forced colors drops. Repaint the
+   indicator in Highlight (4dp, so it stands out from the 1dp divider), draw
+   the divider as a CanvasText line (::before, so it paints under the
+   indicator), and pull the focus ring inward past the indicator so the two
+   no longer overlap (the ring was cut where the indicator sat). */
+@media (forced-colors: active) {
+  .tabs::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: CanvasText;
+    pointer-events: none;
+  }
+
+  .tabs[data-variant] > .indicator {
+    height: 4px;
+    background-color: Highlight;
+  }
+
+  .tab {
+    --md-focus-ring-offset: -7px;
+  }
+
+  .tab:disabled,
+  .tab[aria-disabled='true'] {
+    color: GrayText;
+  }
+}
+
+/* Reduced motion (B3): state changes are instant. */
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab[data-selected],
+  .indicator {
+    transition: none;
+  }
+}

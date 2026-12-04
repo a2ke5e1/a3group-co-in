@@ -1,0 +1,93 @@
+/**
+ * MD3 state layer + press ripple. Spans its positioned parent and renders the
+ * on-color overlay for hover/pressed states. Color defaults to the inherited
+ * `currentColor` of the surface unless `--md-ripple-color` is set.
+ */
+.host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  /* The tint color of the state layer / ripple. */
+  --_color: var(--md-ripple-color, currentColor);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover / keyboard-focus flat state layer (the press is the ripple below). */
+.stateLayer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--_color);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short3)
+    var(--md-sys-motion-easing-standard);
+}
+
+.hovered {
+  opacity: var(--md-sys-state-hover-state-layer-opacity);
+}
+
+/* Keyboard focus (the host's :focus-visible, tracked in JS) — 0.10, shown
+   alongside the FocusRing. Hover + focus together shows ONE layer at the
+   larger opacity (focus 0.10), never a sum: Compose's StateLayer draws a
+   single interaction (the most recent of hover / focus / drag), so the only
+   divergence is focus-then-hover (Compose 0.08, here 0.10) — imperceptible,
+   and it keeps the layer from dimming while the focus ring is still shown.
+   Declared after .hovered so it wins at equal specificity. */
+.focused {
+  opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+/* Dragged (a surface being dragged) — 0.16, replaces hover / focus while set.
+   Declared after .focused so it wins at equal specificity. */
+.dragged {
+  opacity: var(--md-sys-state-dragged-state-layer-opacity);
+}
+
+/* Each press emits an expanding circle that fades on release. */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--_color);
+  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  transform: scale(0);
+  transform-origin: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.rippleEntering {
+  animation: md-ripple-enter var(--md-sys-motion-duration-long2)
+    var(--md-sys-motion-easing-emphasized-decelerate) forwards;
+}
+
+.rippleLeaving {
+  animation: md-ripple-leave var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-standard) forwards;
+}
+
+@keyframes md-ripple-enter {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes md-ripple-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stateLayer,
+  .rippleEntering,
+  .rippleLeaving {
+    transition: none;
+    animation-duration: 1ms;
+  }
+}

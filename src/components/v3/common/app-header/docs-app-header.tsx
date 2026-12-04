@@ -1,16 +1,7 @@
 "use client";
 
-import { cva, type VariantProps } from "class-variance-authority";
 import React from "react";
-import {
-  FilledButton,
-  FilledTonalButton,
-  OutlinedButton,
-  TextButton,
-} from "@/components/button/button";
 import Image from "next/image";
-import Link from "next/link";
-import { Icon } from "@/components/icon/icon";
 import { cn } from "@/lib/utils";
 
 export interface DocsAppHeaderProps

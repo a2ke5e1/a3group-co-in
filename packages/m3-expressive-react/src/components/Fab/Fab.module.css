@@ -1,0 +1,312 @@
+/**
+ * MD3 FAB. 4 sizes (small / regular / medium / large), 3 color sets
+ * (primary / secondary / tertiary) x tonal (container roles, default) or
+ * high-emphasis (base roles, `data-tonal` absent), optional label for
+ * Extended FAB. Elevation level 3 at rest, level 4 on hover. The container
+ * shape is static — neither m3.material.io nor Compose has a pressed FAB
+ * shape (docs/audits/fab.md FB3).
+ * Values: m3.material.io/components/floating-action-button/specs and
+ * /components/extended-fab/specs (= Compose FloatingActionButtonDefaults and
+ * Small / Medium / LargeExtendedFloatingActionButton).
+ */
+
+.fab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  appearance: none;
+  margin: 0;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+
+  height: var(--_height);
+  /* Never narrower than tall (Compose `minWidth` = container height). */
+  min-width: var(--_height);
+  padding-inline: var(--_pad-inline);
+
+  /* Default color set = primary, tonal (primary-container roles) */
+  --_container-color: var(--md-sys-color-primary-container);
+  --_content-color: var(--md-sys-color-on-primary-container);
+  --_state-layer-color: var(--md-sys-color-on-primary-container);
+
+  --_elevation: var(--md-fab-container-elevation, var(--md-sys-elevation-shadow-level3));
+  --_elevation-hover: var(--md-fab-hover-container-elevation, var(--md-sys-elevation-shadow-level4));
+
+  border-radius: var(--_container-shape);
+  background-color: var(--_container-color);
+  color: var(--_content-color);
+  box-shadow: var(--_elevation);
+
+  --md-ripple-color: var(--_state-layer-color);
+  --md-focus-ring-color: var(--md-sys-color-secondary);
+
+  /* Icon-only FABs have no label; these defaults only keep text-glyph icons
+     rendering in a stable font. Extended sizes override them below. */
+  --_label-text-font: var(--md-sys-typescale-label-large-font);
+  --_label-text-size: var(--md-sys-typescale-label-large-size);
+  --_label-text-weight: var(--md-sys-typescale-label-large-weight);
+  --_label-text-line-height: var(--md-sys-typescale-label-large-line-height);
+  --_label-text-tracking: var(--md-sys-typescale-label-large-tracking);
+  font-family: var(--_label-text-font);
+  font-size: var(--_label-text-size);
+  font-weight: var(--_label-text-weight);
+  line-height: var(--_label-text-line-height);
+  letter-spacing: var(--_label-text-tracking);
+
+  transition: box-shadow var(--md-sys-motion-duration-short3)
+    var(--md-sys-motion-easing-standard);
+}
+
+/* 48dp minimum touch target (Compose applies `minimumInteractiveComponentSize()`
+   to every FAB's clickable Surface). Only the 40dp small FAB actually grows;
+   every other size is already >= 48 and gets a zero inset. */
+.fab::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--_height) - 48px) / 2));
+}
+
+/* --------------------------------------------------------------------------- */
+/* Elevation                                                                   */
+/* --------------------------------------------------------------------------- */
+.fab:hover {
+  box-shadow: var(--_elevation-hover);
+}
+
+.fab:active {
+  box-shadow: var(--_elevation);
+}
+
+/* No shadow at all (MD3: a FAB inside a Navigation rail / drawer is flat). */
+.fab[data-disable-elevation] {
+  --_elevation: none;
+  --_elevation-hover: none;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Sizes — icon-only FAB (padding = (height - icon) / 2)                       */
+/* --------------------------------------------------------------------------- */
+.fab[data-size='small'] {
+  --_height: 40px;
+  --_icon-size: 24px;
+  --_pad-inline: 8px;
+  --_container-shape: var(--md-sys-shape-corner-medium);
+}
+.fab[data-size='regular'] {
+  --_height: 56px;
+  --_icon-size: 24px;
+  --_pad-inline: 16px;
+  --_container-shape: var(--md-sys-shape-corner-large);
+}
+.fab[data-size='medium'] {
+  --_height: 80px;
+  --_icon-size: 28px;
+  --_pad-inline: 26px;
+  --_container-shape: var(--md-sys-shape-corner-large-increased);
+}
+.fab[data-size='large'] {
+  --_height: 96px;
+  --_icon-size: 36px;
+  --_pad-inline: 30px;
+  --_container-shape: var(--md-sys-shape-corner-extra-large);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Extended FAB sizes (static `data-extended` and morphing `data-morph`) —     */
+/* the Expressive small / medium / large extended FAB (site token sets =      */
+/* Compose Defaults; medium / large icon-label spaces 12 / 16 follow the       */
+/* Defaults, not the stale token files). There is no 40dp extended FAB:       */
+/* `size="small"` + `label` renders the 56dp small extended FAB.               */
+/* --------------------------------------------------------------------------- */
+.fab:is([data-extended], [data-morph]):is([data-size='small'], [data-size='regular']) {
+  --_height: 56px;
+  --_icon-size: 24px;
+  --_container-shape: var(--md-sys-shape-corner-large);
+  --_leading-space: 16px;
+  --_icon-label-space: 8px;
+  --_trailing-space: 16px;
+  --_label-text-font: var(--md-sys-typescale-title-medium-font);
+  --_label-text-size: var(--md-sys-typescale-title-medium-size);
+  --_label-text-weight: var(--md-sys-typescale-title-medium-weight);
+  --_label-text-line-height: var(--md-sys-typescale-title-medium-line-height);
+  --_label-text-tracking: var(--md-sys-typescale-title-medium-tracking);
+}
+.fab:is([data-extended], [data-morph])[data-size='medium'] {
+  --_leading-space: 26px;
+  --_icon-label-space: 12px;
+  --_trailing-space: 26px;
+  --_label-text-font: var(--md-sys-typescale-title-large-font);
+  --_label-text-size: var(--md-sys-typescale-title-large-size);
+  --_label-text-weight: var(--md-sys-typescale-title-large-weight);
+  --_label-text-line-height: var(--md-sys-typescale-title-large-line-height);
+  --_label-text-tracking: var(--md-sys-typescale-title-large-tracking);
+}
+.fab:is([data-extended], [data-morph])[data-size='large'] {
+  --_leading-space: 28px;
+  --_icon-label-space: 16px;
+  --_trailing-space: 28px;
+  --_label-text-font: var(--md-sys-typescale-headline-small-font);
+  --_label-text-size: var(--md-sys-typescale-headline-small-size);
+  --_label-text-weight: var(--md-sys-typescale-headline-small-weight);
+  --_label-text-line-height: var(--md-sys-typescale-headline-small-line-height);
+  --_label-text-tracking: var(--md-sys-typescale-headline-small-tracking);
+}
+
+/* Static Extended FAB: leading space / icon / icon-label space / label /
+   trailing space. */
+.fab[data-extended] {
+  gap: var(--_icon-label-space);
+  padding-inline: var(--_leading-space) var(--_trailing-space);
+}
+
+/* Extended with no icon — the label is centered between the leading space. */
+.fab[data-extended][data-no-icon] {
+  padding-inline: var(--_leading-space);
+}
+
+/* Morphing Extended FAB (`expanded` / `followContainer`). Compose lerps the
+   container width between the collapsed width (= height) and the expanded
+   width while the content stays laid out from the start edge — the icon never
+   leaves the leading space and the label row is clipped. Here the progress
+   --_p (spring-driven --_ext, or a container's inherited --_t; may overshoot)
+   scales the label row, and the trailing padding lerps from the collapsed
+   remainder (height - leading - icon) to the trailing space, so the width is
+   exactly lerp(height, expanded width, p). */
+.fab[data-morph] {
+  --_p: var(--_ext, var(--_t, 1));
+  --_collapsed-trailing: calc(var(--_height) - var(--_leading-space) - var(--_icon-size));
+  justify-content: flex-start;
+  padding-inline: var(--_leading-space)
+    calc(var(--_collapsed-trailing) + (var(--_trailing-space) - var(--_collapsed-trailing)) * var(--_p));
+}
+
+.labelWrap {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  justify-content: flex-start;
+  overflow: hidden;
+  /* Spring-driven morphs (`expanded` boolean) write --_ext/--_label-o inline;
+     container-driven morphs (`followContainer`) fall back to the inherited
+     --_t, so the label row tracks the container's spring exactly. The
+     fallback opacity fades in over the first ~30% of the morph (per the
+     m3.material.io rail demo; the clip does the rest of the reveal). */
+  width: calc(var(--_p) * var(--_label-total, 0px));
+  opacity: var(--_label-o, calc(var(--_t, 1) * 3.4));
+}
+
+/* The label row = icon-label space + label; its natural width is measured
+   into --_label-total. */
+.labelInner {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: max-content;
+  padding-inline-start: var(--_icon-label-space);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Color sets — `data-color` picks the set, `data-tonal` (present = tonal,     */
+/* the default) picks container roles vs high-emphasis base roles. `:where()`  */
+/* keeps every rule at the base .fab specificity so `.fab:disabled` below      */
+/* still overrides the color vars (as it did with the single-attribute rules). */
+/* --------------------------------------------------------------------------- */
+
+/* Tonal (container roles); tonal primary is the .fab base above. */
+.fab:where([data-tonal][data-color='secondary']) {
+  --_container-color: var(--md-sys-color-secondary-container);
+  --_content-color: var(--md-sys-color-on-secondary-container);
+  --_state-layer-color: var(--md-sys-color-on-secondary-container);
+}
+.fab:where([data-tonal][data-color='tertiary']) {
+  --_container-color: var(--md-sys-color-tertiary-container);
+  --_content-color: var(--md-sys-color-on-tertiary-container);
+  --_state-layer-color: var(--md-sys-color-on-tertiary-container);
+}
+
+/* High-emphasis (base roles, `tonal={false}`) */
+.fab:where(:not([data-tonal])[data-color='primary']) {
+  --_container-color: var(--md-sys-color-primary);
+  --_content-color: var(--md-sys-color-on-primary);
+  --_state-layer-color: var(--md-sys-color-on-primary);
+}
+.fab:where(:not([data-tonal])[data-color='secondary']) {
+  --_container-color: var(--md-sys-color-secondary);
+  --_content-color: var(--md-sys-color-on-secondary);
+  --_state-layer-color: var(--md-sys-color-on-secondary);
+}
+.fab:where(:not([data-tonal])[data-color='tertiary']) {
+  --_container-color: var(--md-sys-color-tertiary);
+  --_content-color: var(--md-sys-color-on-tertiary);
+  --_state-layer-color: var(--md-sys-color-on-tertiary);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Icon                                                                        */
+/* --------------------------------------------------------------------------- */
+.icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_icon-size);
+  height: var(--_icon-size);
+  font-size: var(--_icon-size);
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.icon svg,
+.icon img {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Label (Extended FAB)                                                        */
+/* --------------------------------------------------------------------------- */
+.label {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Disabled                                                                    */
+/* --------------------------------------------------------------------------- */
+.fab:disabled {
+  cursor: default;
+  pointer-events: none;
+  --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  --_state-layer-color: transparent;
+  box-shadow: none;
+}
+
+/* High contrast (forced colors): the container is a fill + shadow, both of
+   which forced colors removes. Draw the edge with an inset outline (no
+   layout change; FocusRing is its own element). */
+@media (forced-colors: active) {
+  .fab {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+
+  .fab:disabled {
+    outline-color: GrayText;
+    color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab {
+    transition: none;
+  }
+}

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "npm --prefix packages/m3-expressive-react ci --include=dev && npm --prefix packages/m3-expressive-react run build && next build",
     "export": "next build && next export",
     "start": "next start",
     "lint": "next lint"
@@ -11,8 +11,6 @@
   "dependencies": {
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
-    "@lit/react": "^1.0.5",
-    "@material/web": "^1.5.1",
     "@mdx-js/loader": "^3.0.0",
     "@mdx-js/react": "^3.0.0",
     "@next/mdx": "16.5.0",
@@ -24,8 +22,8 @@
     "google-play-scraper": "^10.0.1",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.446.0",
+    "m3-expressive-react": "file:./packages/m3-expressive-react",
     "markdown-to-jsx": "^7.3.2",
-    "material-symbols": "^0.29.1",
     "mongoose": "^9.2.2",
     "next": "16.5.0",
     "react": "19.3.1",
@@ -34,6 +32,8 @@
     "tailwind-merge": "^2.5.2"
   },
   "devDependencies": {
+    "@material-symbols/svg-400": "^0.50.0",
+    "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4.0.14",
     "@types/node": "^20",
     "@types/react": "19.3.3",
