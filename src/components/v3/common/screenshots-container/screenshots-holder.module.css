@@ -1,0 +1,214 @@
+.previewDialog {
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #ffffff;
+  background-color: rgb(0 0 0 / 0.52);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, ease),
+    transform var(--md-sys-motion-duration-medium2, 300ms)
+      var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
+}
+
+.previewDialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: scale(1);
+}
+
+@starting-style {
+  .previewDialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.previewDialog:modal {
+  overscroll-behavior: contain;
+}
+
+.previewDialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0.25);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track,
+  .miniStrip {
+    scroll-behavior: smooth;
+  }
+}
+
+.slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 16px;
+}
+
+@media (min-width: 640px) {
+  .slide {
+    padding: 8px 80px;
+  }
+}
+
+.thumbButton {
+  flex: 0 0 auto;
+  position: relative;
+  border-radius: 16px;
+  padding: 4px;
+  background: transparent;
+  cursor: zoom-in;
+  touch-action: manipulation;
+  transition:
+    transform var(--md-sys-motion-duration-short3, 150ms)
+      var(--md-sys-motion-easing-standard, ease),
+    background-color var(--md-sys-motion-duration-short3, 150ms)
+      var(--md-sys-motion-easing-standard, ease);
+}
+
+.thumbButton:hover {
+  transform: translateY(-2px);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+}
+
+.thumbButton:active {
+  transform: scale(0.97);
+}
+
+.thumbButton:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.overlayControl {
+  color: #ffffff;
+  background-color: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(12px);
+  touch-action: manipulation;
+  --md-icon-button-icon-color: #ffffff;
+}
+
+.overlayControl:hover {
+  background-color: rgb(255 255 255 / 0.24);
+}
+
+.miniStrip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 6px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.miniStrip::-webkit-scrollbar {
+  display: none;
+}
+
+.miniThumb {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 54px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: transparent;
+  opacity: 0.5;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    opacity var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, ease),
+    transform var(--md-sys-motion-duration-medium1, 250ms)
+      var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--md-sys-motion-duration-short4, 200ms)
+      var(--md-sys-motion-easing-standard, ease);
+}
+
+@media (min-width: 640px) {
+  .miniThumb {
+    width: 38px;
+    height: 62px;
+  }
+}
+
+.miniThumb:hover {
+  opacity: 0.85;
+}
+
+.miniThumb:active {
+  transform: scale(0.94);
+}
+
+.miniThumb:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.miniThumb[aria-current="true"] {
+  opacity: 1;
+  border-color: #ffffff;
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewDialog,
+  .thumbButton,
+  .miniThumb {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .previewDialog {
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .miniThumb[aria-current="true"] {
+    border-color: Highlight;
+  }
+}
