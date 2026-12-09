@@ -16,7 +16,7 @@ const Accordion = React.forwardRef<HTMLButtonElement, AccordionProps>(
     return (
       <button
         ref={ref}
-        className={cn(className, "bg-secondary-container rounded-2xl p-4")}
+        className={cn(className, "bg-surface-container-low rounded-2xl p-4")}
         {...props}
         onClick={(e) => {
           e.preventDefault();
@@ -25,7 +25,7 @@ const Accordion = React.forwardRef<HTMLButtonElement, AccordionProps>(
         aria-expanded={accordionOpen}
         aria-controls={`accordion-text-01`}
       >
-        <div className="text-on-secondary-container text-title-medium flex w-full items-center justify-between py-2 text-left">
+        <div className="text-on-surface-variant text-title-medium font-semibold flex w-full items-center justify-between py-2 text-left">
           <span>{question}</span>
           <KeyboardArrowDownIcon
             className={`h-6 w-6 shrink-0 origin-center rotate-0 transform transition duration-200 ease-out ${accordionOpen && "!rotate-180"}`}

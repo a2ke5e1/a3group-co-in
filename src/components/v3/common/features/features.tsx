@@ -44,7 +44,7 @@ const Features = React.forwardRef<HTMLDivElement, FeaturesProps>(
               >
                 <FeatureIcon className="h-9 w-9 shrink-0" />
                 <div className="flex flex-col gap-3 self-baseline">
-                  <div className="text-on-tertiary-container text-label-medium">
+                  <div className="text-on-tertiary-container text-label-medium font-semibold">
                     {feature.headline}
                   </div>
                   <p className="text-on-tertiary-container text-body-small">

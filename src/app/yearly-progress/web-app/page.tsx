@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 
 export default async function YearlyProgressWebApp() {
   return (
-    <div className="mx-2 my-8 min-h-[80vh] 2xl:mx-0">
+    <section className="flex flex-col gap-6">
       <BackButton />
-      <div className="my-4">
+      <div>
         <h1 className="text-display-small font-bold">
           Yearly Progress{" "}
           <span className="text-primary text-label-medium">v0.04</span>
@@ -33,12 +33,12 @@ export default async function YearlyProgressWebApp() {
         <YearlyProgressDaylightWidget />
         <YearlyProgressNightWidget />
       </div>
-      <p className="text-on-surface text-label-medium mt-4 font-normal">
+      <p className="text-on-surface text-label-medium font-normal">
         Daylight and Night Widget needs your location to get sunset and surise
         time.
         <br />
         For accurate results, Allow location permission in your browser.
       </p>
-    </div>
+    </section>
   );
 }

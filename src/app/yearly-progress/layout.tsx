@@ -1,4 +1,4 @@
-import Footer from "@/components/v3/common/footer/footer";
+import { Scaffold } from "@/components/v3/common/scaffold";
 
 export default function RootLayout({
   children,
@@ -6,14 +6,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <div className="max-w-screen-desktop bg-surface desktop:px-0 mx-auto my-12 flex flex-col gap-[4.5rem] px-2">
-        {children}
-      </div>
-      <Footer
-        termsOfService="/yearly-progress/terms-of-service"
-        privacyPolicy="/yearly-progress/privacy-policy"
-      />
-    </>
+    <Scaffold
+      termsOfService="/yearly-progress/terms-of-service"
+      privacyPolicy="/yearly-progress/privacy-policy"
+    >
+      {children}
+    </Scaffold>
   );
 }

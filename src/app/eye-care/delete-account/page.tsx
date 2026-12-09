@@ -21,18 +21,18 @@ export async function generateMetadata() {
 
 const DeletePage: NextPage = () => {
   return (
-    <>
-      <main className={"mx-2 my-8 min-h-[80vh] 2xl:mx-0"}>
-        <section className="flex flex-col gap-4">
-          <Cover
-            src={EyeCareInfo.images.cover}
-            alt={EyeCareInfo.name}
-            className="bg-[#b5c9ff]"
-            dynamic={true}
-          />
-        </section>
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <Cover
+          src={EyeCareInfo.images.cover}
+          alt={EyeCareInfo.name}
+          className="bg-[#b5c9ff]"
+          dynamic={true}
+        />
+      </div>
 
-        <h2 className="text-headline-large mt-8">Delete your account</h2>
+      <div className="flex flex-col gap-3">
+        <h2 className="text-headline-large">Delete your account</h2>
         <p className="text-body-large">
           In order to delete your account, contact us{" "}
           <span>
@@ -44,14 +44,14 @@ const DeletePage: NextPage = () => {
             </Link>
           </span>
         </p>
-        <p className={"text-label-small text-on-surface-variant my-8"}>
+        <p className="text-label-small text-on-surface-variant">
           Your account will be deleted in 1 month after your intial data
           deletion request.
           <br />
           We will send confirmation email after we recive your request.
         </p>
-      </main>
-    </>
+      </div>
+    </section>
   );
 };
 

@@ -55,8 +55,8 @@ const AppCard = React.forwardRef<HTMLDivElement, AppCardProps>(
         />
         <div className="flex flex-1 flex-col">
           <div className="flex flex-col gap-[10px]">
-            <h1 className="text-headline-large">{title}</h1>
-            <p className="text-on-surface-variant text-body-large text-justify leading-5">
+            <h1 className="text-headline-large font-medium">{title}</h1>
+            <p className="text-on-surface-variant text-body-large">
               {description}
             </p>
           </div>

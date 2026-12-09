@@ -138,10 +138,7 @@ const MemeberCards = ({
 
 const AboutUs: NextPage = () => {
   return (
-    <main
-      className="flex flex-col gap-4"
-      style={{ minHeight: "calc(100vh - 300px)" }}
-    >
+    <>
       <div className="flex flex-col items-start justify-start gap-2 self-stretch">
         <div className="text-on-surface text-display-large">About Us</div>
         <div className="text-on-surface-variant text-body-large">
@@ -183,7 +180,7 @@ const AboutUs: NextPage = () => {
           }}
         />
       </div>
-    </main>
+    </>
   );
 };
 
