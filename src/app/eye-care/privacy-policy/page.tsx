@@ -17,7 +17,7 @@ export async function generateMetadata() {
     icons: "/eye-care/favicon/favicon.ico",
     twitter: {
       images:
-        "https://www.a3group.co.in/eye-care/images/ss/Screenshot_1691238815.png",
+        "https://www.a3group.co.in/eye-care/images/ss/0527d4db-b3b3-4951-b852-d5e5dac588b1.png",
     },
   };
 }

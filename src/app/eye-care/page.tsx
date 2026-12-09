@@ -23,10 +23,9 @@ const EyeCareHome: NextPage = async () => {
     <>
       <section className="flex flex-col gap-4">
         <Cover
-          src={EyeCareInfo.images.cover}
+          src={EyeCareInfo.images.banner}
           alt={EyeCareInfo.name}
           className="bg-[#b5c9ff]"
-          dynamic={true}
         />
         <AppHeader
           name={EyeCareInfo.name}

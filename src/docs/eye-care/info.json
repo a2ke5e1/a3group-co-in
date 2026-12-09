@@ -3,24 +3,32 @@
   "desc": "Eye Care is an app which is beautifully designed to help you to take care of your eyes. It provides you a way to keep records of their prescription in the cloud and access them from anywhere.",
   "images": {
     "icon": "/eye-care/favicon/android-chrome-512x512.png",
-    "cover": "/eye-care/images/cover.png",
-    "banner": "/eye-care/images/based.png",
+    "cover": "/eye-care/images/cover.webp",
+    "banner": "/eye-care/images/cover-banner.webp",
     "screenshots": [
       {
-        "src": "/eye-care/images/ss/Screenshot_1691238815.png",
+        "src": "/eye-care/images/ss/0527d4db-b3b3-4951-b852-d5e5dac588b1.png",
         "alt": "Eye Care home screen screenshot"
       },
       {
-        "src": "/eye-care/images/ss/Screenshot_1691238836.png",
-        "alt": "Eye Care recent screen screenshot"
+        "src": "/eye-care/images/ss/482d9346-f261-47e2-a38b-183d13d5fdf1.png",
+        "alt": "Eye Care reports screen screenshot"
       },
       {
-        "src": "https://play-lh.googleusercontent.com/scjasM7xzNrzFEQSCDKywfESwBgOagc5Xotz35SF1YXPU00gkz6nvpQ2JSxWhHCniJE=w526-h296-rw",
+        "src": "/eye-care/images/ss/e04010e9-31c2-4fb9-8225-600f3c1d3a44.png",
+        "alt": "Eye Care medicine reminders screen screenshot"
+      },
+      {
+        "src": "/eye-care/images/ss/8b99307a-ade5-45db-bc65-28c9ae612e36.png",
         "alt": "Eye Care home screen screenshot in dark mode"
       },
       {
-        "src": "https://play-lh.googleusercontent.com/1wovtsQNjdTYFwqkKPNWyrQ4VWmOBaRgTfvK5iJnJD7v6cOU_S5yGv1-Cl9I1EqZGQ=w526-h296-rw",
-        "alt": "Eye Care add reports screen screenshot in dark mode"
+        "src": "/eye-care/images/ss/a57b0abb-5cfa-420f-b3da-9c608b81edaf.png",
+        "alt": "Eye Care reports screen screenshot in dark mode"
+      },
+      {
+        "src": "/eye-care/images/ss/8cde6616-1cc3-4163-a242-6a2562b7f9eb.png",
+        "alt": "Eye Care medicine reminders screen screenshot in dark mode"
       }
     ]
   },
@@ -42,9 +50,9 @@
     }
   ],
   "stats": {
-    "downloads": "5,000+",
-    "rating": "3.80",
-    "reviews": "10+"
+    "downloads": "10,000+",
+    "rating": "3.90",
+    "reviews": "50+"
   },
   "links": {
     "download": "https://play.google.com/store/apps/details?id=com.a3.eyecare",
