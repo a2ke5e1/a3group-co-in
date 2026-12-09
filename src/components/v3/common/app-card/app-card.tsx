@@ -51,6 +51,7 @@ const AppCard = React.forwardRef<HTMLDivElement, AppCardProps>(
           alt={`${title} Cover`}
           width={456.89}
           height={257}
+          loading="eager"
           className="aspect-video w-full rounded-2xl @[845px]/app-card:w-[456.89px]"
         />
         <div className="flex flex-1 flex-col">

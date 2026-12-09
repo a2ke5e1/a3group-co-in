@@ -6,7 +6,6 @@ import Link from "next/link";
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components,
-
     a: ({ children, ...props }) => (
       <Link {...props} className="text-primary underline">
         {children}

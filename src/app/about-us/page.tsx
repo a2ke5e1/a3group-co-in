@@ -24,13 +24,15 @@ const MemeberCards = ({
   links,
 }: MemeberCardsProps) => (
   <div className="bg-surface-container-low flex flex-row items-center gap-4 rounded-2xl p-2">
-    <Image
-      src={imgSrc}
-      alt={name}
-      className="h-24 w-24 rounded-full"
-      width={80}
-      height={80}
-    />
+    <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full">
+      <Image
+        src={imgSrc}
+        alt={name}
+        fill
+        sizes="96px"
+        className="object-cover"
+      />
+    </div>
     <div className="max-w-md">
       <div className="mt-4">
         <h2 className="text-body-large text-primary font-bold">{name}</h2>

@@ -259,7 +259,7 @@ const Screenshots = React.forwardRef<HTMLDivElement, ScreenshotGalleryProps>(
                 quality={100}
                 height={260}
                 alt={screenshot.alt}
-                className="pointer-events-none select-none rounded-xl"
+                className="pointer-events-none h-auto w-[120px] select-none rounded-xl"
               />
             </button>
           ))}

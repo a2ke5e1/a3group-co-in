@@ -1,6 +1,7 @@
 {
   "name": "a3group-co-in",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "npm --prefix packages/m3-expressive-react ci --include=dev && npm --prefix packages/m3-expressive-react run build && next build",
