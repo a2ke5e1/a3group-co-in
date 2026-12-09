@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "m3-expressive-react/styles.css";
 import { ThemeProvider } from "m3-expressive-react";
+import { DevFontSwitcher } from "@/components/dev/font-switcher";
 import "./globals.css";
-import Header from "@/components/v3/common/header/header";
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -28,8 +28,8 @@ export default function RootLayout({
         mode="light"
         className={roboto.className}
       >
-        <Header />
-        <main>{children}</main>
+        {children}
+        {process.env.NODE_ENV === "development" && <DevFontSwitcher />}
       </ThemeProvider>
     </html>
   );

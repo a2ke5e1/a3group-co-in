@@ -1,4 +1,4 @@
-import Footer from "@/components/v3/common/footer/footer";
+import { Scaffold } from "@/components/v3/common/scaffold";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,12 +12,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <div className="mx-4 my-8 max-w-screen-xl xl:mx-auto">{children}</div>
-      <Footer
-        termsOfService="/terms-of-service"
-        privacyPolicy="/privacy-policy"
-      />
-    </>
+    <Scaffold
+      gap="sm"
+      termsOfService="/terms-of-service"
+      privacyPolicy="/privacy-policy"
+    >
+      {children}
+    </Scaffold>
   );
 }

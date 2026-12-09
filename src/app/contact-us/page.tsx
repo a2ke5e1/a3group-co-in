@@ -20,7 +20,7 @@ const ContactUs: NextPage = () => {
   };
 
   return (
-    <main className="flex min-h-[80vh] flex-col gap-12">
+    <>
       <div className="flex flex-col items-start justify-start gap-2 self-stretch">
         <div className="text-on-surface text-display-large">Contact Us</div>
         <div className="text-on-surface-variant text-body-large">
@@ -89,7 +89,7 @@ const ContactUs: NextPage = () => {
       </div>
 
       <QuoteDialog isOpen={isQuoteOpen} onClose={closeQuoteModal} />
-    </main>
+    </>
   );
 };
 
