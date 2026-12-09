@@ -25,7 +25,7 @@ const Home: React.FC = async () => {
         <Cover
           src={YearProgressInfo.images.banner}
           alt={YearProgressInfo.name}
-          className="bg-[#e8f4f0]"
+          className="bg-[#cfe2f6]"
         />
         <AppHeader
           name={YearProgressInfo.name}

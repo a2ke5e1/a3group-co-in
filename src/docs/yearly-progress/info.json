@@ -3,17 +3,57 @@
   "desc": "An time tracker app which provides beautiful widgets, which shows the progress of day, week, month and year.",
   "images": {
     "icon": "/yearly-progress/favicon/android-chrome-512x512.png",
-    "cover": "/yearly-progress/images/cover.webp",
-    "banner": "/yearly-progress/images/cover-banner.webp",
+    "cover": "/yearly-progress/images/cover-v4.webp",
+    "banner": "/yearly-progress/images/cover-banner-v4.webp",
     "screenshots": [
-      { "src": "/yearly-progress/images/ss/0.png", "alt": "Screenshot 1" },
-      { "src": "/yearly-progress/images/ss/1.png", "alt": "Screenshot 2" },
-      { "src": "/yearly-progress/images/ss/2.png", "alt": "Screenshot 3" },
-      { "src": "/yearly-progress/images/ss/3.png", "alt": "Screenshot 4" },
-      { "src": "/yearly-progress/images/ss/4.png", "alt": "Screenshot 5" },
-      { "src": "/yearly-progress/images/ss/5.png", "alt": "Screenshot 6" },
-      { "src": "/yearly-progress/images/ss/6.png", "alt": "Screenshot 7" },
-      { "src": "/yearly-progress/images/ss/7.png", "alt": "Screenshot 8" }
+      {
+        "src": "/yearly-progress/images/ss/3434ba6b-f0a5-4b65-ab2f-6b34ac00c5d4.png",
+        "alt": "Yearly Progress home screen widgets in light mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/0b2b5f62-0373-41e2-a6ec-72b9232b2107.png",
+        "alt": "Yearly Progress home screen widgets in dark mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/0f35f0c7-0262-4d07-9c30-08b10d02bd59.png",
+        "alt": "Yearly Progress overview screen in light mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/33bcd1c3-d1f8-4293-80da-0d0206ba2c0b.png",
+        "alt": "Yearly Progress widgets gallery screen in light mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/d4df9aaf-c844-4f00-a889-cdca93ffb750.png",
+        "alt": "Yearly Progress events screen in light mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/b994a458-8a56-4b8f-963e-9558df40e5cb.png",
+        "alt": "Yearly Progress settings and theme selector screen"
+      },
+      {
+        "src": "/yearly-progress/images/ss/4be82c66-6d6e-49cc-a0c5-a8cfbc542079.png",
+        "alt": "Yearly Progress overview screen in dark mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/f62e34e6-f602-4a40-8009-daf322a86903.png",
+        "alt": "Yearly Progress widgets gallery screen in dark mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/b386bc36-3296-4a7d-873c-9708b2f53ee4.png",
+        "alt": "Yearly Progress events screen in dark mode"
+      },
+      {
+        "src": "/yearly-progress/images/ss/3536d672-9d0e-4362-bc2f-67dd79058983.png",
+        "alt": "Yearly Progress overview screen in Sunset Orange theme"
+      },
+      {
+        "src": "/yearly-progress/images/ss/3906dceb-69a5-479d-aa92-e57277212e2d.png",
+        "alt": "Yearly Progress widgets gallery in Sunset Orange theme"
+      },
+      {
+        "src": "/yearly-progress/images/ss/2fe0c800-fb99-490d-8d0e-bee2c599c903.png",
+        "alt": "Yearly Progress events screen in Sunset Orange theme"
+      }
     ]
   },
   "links": {

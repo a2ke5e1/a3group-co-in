@@ -19,7 +19,7 @@ const Privacy_policy: NextPage = () => {
         <Cover
           src={YearProgressInfo.images.banner}
           alt={YearProgressInfo.name}
-          className="bg-[#e8f4f0]"
+          className="bg-[#cfe2f6]"
         />
         <DocsAppHeader
           title="Privacy Policy"
