@@ -40,8 +40,8 @@ const AppHeader = React.forwardRef<HTMLDivElement, AppHeaderProps>(
       >
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-1">
-            <h1 className="text-headline-large text-on-surface">{name}</h1>
-            <p className="text-on-surface-variant text-body-large max-w-[26.25rem] leading-5">
+            <h1 className="text-headline-large text-on-surface font-semibold">{name}</h1>
+            <p className="text-on-surface-variant text-body-large">
               {description}
             </p>
           </div>
