@@ -23,7 +23,7 @@ const Privacy_policy: NextPage = () => {
         <Cover
           src={SoundProfilesInfo.images.banner}
           alt={SoundProfilesInfo.name}
-          className="bg-[#fadbba]"
+          className="bg-[#dce2f9]"
         />
         <DocsAppHeader
           title="Privacy Policy"

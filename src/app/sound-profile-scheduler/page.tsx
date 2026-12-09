@@ -22,7 +22,7 @@ const Home: NextPage = async () => {
         <Cover
           src={SoundProfilesInfo.images.banner}
           alt={SoundProfilesInfo.name}
-          className="bg-[#fadbba]"
+          className="bg-[#dce2f9]"
         />
         <AppHeader
           name={SoundProfilesInfo.name}

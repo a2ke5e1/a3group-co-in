@@ -3,28 +3,40 @@
   "desc": "An audio profile scheduler app, designed to give you full control over your device's sound settings with precision.",
   "images": {
     "icon": "/sound-profile-scheduler/favicon/android-chrome-512x512.png",
-    "cover": "/sound-profile-scheduler/images/cover.png",
-    "banner": "/sound-profile-scheduler/images/cover-banner-sps.png",
+    "cover": "/sound-profile-scheduler/images/cover-v2.webp",
+    "banner": "/sound-profile-scheduler/images/cover-banner-v2.webp",
     "screenshots": [
       {
-        "src": "/sound-profile-scheduler/images/ss/0.png",
-        "alt": "Screenshot 1"
+        "src": "/sound-profile-scheduler/images/ss/a125eba2-fb8d-4853-a00f-0f9090f60ae1.png",
+        "alt": "Sound Profiles home screen with schedules and profiles"
       },
       {
-        "src": "/sound-profile-scheduler/images/ss/2.png",
-        "alt": "Screenshot 3"
+        "src": "/sound-profile-scheduler/images/ss/e57e67e2-5717-4a63-9297-b549a8ddfa3e.png",
+        "alt": "Sound Profiles home screen with add schedule and profile menu"
       },
       {
-        "src": "/sound-profile-scheduler/images/ss/3.png",
-        "alt": "Screenshot 4"
+        "src": "/sound-profile-scheduler/images/ss/136a7e2e-259c-4d55-9247-73e5b8485128.png",
+        "alt": "Sound Profiles work schedule configuration screen"
       },
       {
-        "src": "/sound-profile-scheduler/images/ss/4.png",
-        "alt": "Screenshot 5"
+        "src": "/sound-profile-scheduler/images/ss/7b46a417-60e5-4085-b07f-7687303b4af5.png",
+        "alt": "Sound Profiles vibrate profile volume settings"
       },
       {
-        "src": "/sound-profile-scheduler/images/ss/5.png",
-        "alt": "Screenshot 6"
+        "src": "/sound-profile-scheduler/images/ss/6b370f99-ce7c-4714-a96a-f371182cc83b.png",
+        "alt": "Sound Profiles edit profile icon picker screen"
+      },
+      {
+        "src": "/sound-profile-scheduler/images/ss/b624c04e-3e50-4a98-87a9-28c64ac0e045.png",
+        "alt": "Sound Profiles active work schedule overview"
+      },
+      {
+        "src": "/sound-profile-scheduler/images/ss/c7432914-0d86-4cd3-8418-e72a68b42882.png",
+        "alt": "Sound Profiles active schedule notification"
+      },
+      {
+        "src": "/sound-profile-scheduler/images/ss/cca07f5c-3b6d-42fe-90d3-018e8e41a32e.png",
+        "alt": "Sound Profiles about dialog"
       }
     ]
   },
