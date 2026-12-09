@@ -79,7 +79,7 @@ export function Footer({
     <footer className="bg-surface-container-low border-outline-variant/50 w-full">
       <div className="max-w-screen-desktop mx-auto flex w-full flex-col px-4 pt-8 pb-5 sm:px-6 sm:pt-24 sm:pb-6 lg:px-8">
         <nav aria-label="Footer">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 lg:gap-x-8">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-4 lg:gap-x-8">
             {columns.map((column) => (
               <section key={column.heading} className="flex flex-col gap-6">
                 <h2 className="text-label-medium text-on-surface-variant font-medium tracking-wider uppercase">
@@ -122,7 +122,7 @@ export function Footer({
         </nav>
 
         <div
-          className="mt-6 w-full overflow-x-clip pb-[0.1em] select-none sm:mt-32"
+          className="mt-12 w-full overflow-x-clip pb-[0.1em] select-none sm:mt-32"
           style={{ containerType: "inline-size" }}
           aria-hidden="true"
         >
