@@ -126,13 +126,13 @@ const AppHeader = React.forwardRef<HTMLDivElement, AppHeaderProps>(
             )}
           </div>
         </div>
-        <Image
+        {/* <Image
           src={icon}
           alt={`${name}`}
           width={128}
           height={128}
           className="h-12 w-12 sm:h-fit sm:w-fit"
-        />
+        /> */}
       </div>
     );
   },
