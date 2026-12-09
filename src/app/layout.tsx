@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "m3-expressive-react/styles.css";
 import { ThemeProvider } from "m3-expressive-react";
-import { DevFontSwitcher } from "@/components/dev/font-switcher";
 import "./globals.css";
 
-const roboto = Roboto({
-  weight: ["400", "500", "700"],
+const manrope = Manrope({
   display: "swap",
   subsets: ["latin"],
+  variable: "--font-manrope",
 });
 
 export const metadata: Metadata = {
@@ -21,15 +20,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={manrope.variable}>
       <ThemeProvider
         as="body"
         seedColor="#00696D"
         mode="light"
-        className={roboto.className}
+        className={manrope.className}
       >
         {children}
-        {process.env.NODE_ENV === "development" && <DevFontSwitcher />}
       </ThemeProvider>
     </html>
   );

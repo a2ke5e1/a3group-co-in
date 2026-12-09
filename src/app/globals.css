@@ -11,13 +11,25 @@
   text-wrap: balance;
 }
 
+:root {
+  --md-sys-typescale-brand-font-family: var(--font-manrope), "Manrope",
+    system-ui, -apple-system, sans-serif;
+  --md-sys-typescale-plain-font-family: var(--font-manrope), "Manrope",
+    system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    font-family: "Roboto", sans-serif;
+    font-family:
+      var(--font-manrope),
+      "Manrope",
+      system-ui,
+      -apple-system,
+      sans-serif;
     @apply bg-surface-container-lowest text-on-surface;
   }
 
